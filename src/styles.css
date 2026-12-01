@@ -1076,10 +1076,36 @@ h1, h2, p { margin: 0; }
 .chain-steps li.is-done .chain-num { background: #2e8b57; color: #fff; }
 .chain-stage { display: grid; gap: 10px; animation: pop-in 0.35s var(--ease-out); }
 .chain-kicker { justify-self: center; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--day); }
-.chain-celebrate { display: grid; justify-items: center; gap: 4px; padding: 30px 10px; animation: pop-in 0.35s var(--ease-out); }
-.chain-celebrate span { font-size: 40px; }
-.chain-celebrate strong { font-size: 20px; color: var(--ink); }
-.chain-celebrate small { color: #8a847c; }
+/* Between two chain steps: check badge pops, ring pulses, confetti bursts, progress bar fills. */
+.chain-celebrate { display: grid; justify-items: center; gap: 6px; padding: 26px 10px 22px; }
+.chain-celebrate-badge { position: relative; width: 64px; height: 64px; margin-bottom: 6px; }
+.chain-celebrate-check {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%;
+  background: #2e8b57; color: #fff; font-size: 32px; font-weight: 700;
+  box-shadow: 0 6px 18px rgba(46, 139, 87, 0.35);
+  animation: chain-check-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.chain-celebrate-ring {
+  position: absolute; inset: 0; border-radius: 50%; border: 3px solid #2e8b57;
+  animation: chain-ring 0.9s 0.15s ease-out both;
+}
+.chain-celebrate strong { font-size: 22px; color: var(--ink); animation: chain-rise 0.4s 0.2s var(--ease-out) both; }
+.chain-celebrate-sub { font-size: 14px; font-weight: 600; color: #2c5f40; animation: chain-rise 0.4s 0.3s var(--ease-out) both; }
+.chain-celebrate small { color: #8a847c; animation: chain-rise 0.4s 0.9s var(--ease-out) both; }
+.chain-celebrate-bar { width: min(220px, 70%); height: 6px; border-radius: 999px; background: #ece5d9; overflow: hidden; margin-top: 4px; }
+.chain-celebrate-bar span {
+  display: block; height: 100%; border-radius: inherit; background: #2e8b57;
+  animation: chain-fill 0.7s 0.35s var(--ease-out) both;
+}
+.chain-steps li.is-just-done .chain-num { animation: chain-check-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes chain-check-pop { 0% { transform: scale(0) rotate(-30deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes chain-ring { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes chain-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes chain-fill { from { width: var(--from); } to { width: var(--to); } }
+@media (prefers-reduced-motion: reduce) {
+  .chain-celebrate .confetti, .chain-celebrate-ring { display: none; }
+  .chain-celebrate *, .chain-steps li.is-just-done .chain-num { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}
 .chain-done { text-align: center; font-weight: 600; color: #2c5f40 !important; }
 .admin-chain-steps { display: grid; gap: 12px; }
 .admin-chain-step { display: grid; gap: 10px; border: 2px solid #e2d9ca; border-radius: 12px; padding: 12px; margin: 0; background: #fffdf8; }
