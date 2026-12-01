@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase';
 import type { GameProps } from './types';
 import { useGameSubmit } from './useSubmit';
 import { MAIN_CALENDAR, useCalendars } from '../../lib/calendars';
+import { useViewAs } from '../../lib/viewAs';
 
 const LIVES = 6;
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
@@ -39,7 +40,8 @@ function Snowman({ lost }: { lost: number }) {
 export default function Hangman({ day, content, solved, step }: GameProps) {
   const mask = (content.mask ?? '').toUpperCase();
   const { currentId: calendarId } = useCalendars();
-  const storeKey = `advent-hangman-${calendarId === MAIN_CALENDAR ? '' : `${calendarId}-`}${day}-${step ?? 0}`;
+  const { viewAs } = useViewAs();
+  const storeKey = `advent-hangman-${viewAs ? `as-${viewAs.id}-` : ''}${calendarId === MAIN_CALENDAR ? '' : `${calendarId}-`}${day}-${step ?? 0}`;
   const [state, setState] = useState<{ revealed: Record<number, string>; guessed: string[]; lost: number }>(() => {
     try {
       return JSON.parse(localStorage.getItem(storeKey) ?? '') as { revealed: Record<number, string>; guessed: string[]; lost: number };
@@ -71,7 +73,9 @@ export default function Hangman({ day, content, solved, step }: GameProps) {
   const guess = async (letter: string) => {
     if (solved || melted || checking || state.guessed.includes(letter)) return;
     setChecking(letter);
-    const { data, error: err } = await supabase.rpc('hangman_letter', { p_day: day, p_letter: letter, p_step: step ?? null, p_calendar: calendarId });
+    const { data, error: err } = viewAs
+      ? await supabase.rpc('admin_view_as_hangman', { p_user: viewAs.id, p_day: day, p_letter: letter, p_step: step ?? null, p_calendar: calendarId })
+      : await supabase.rpc('hangman_letter', { p_day: day, p_letter: letter, p_step: step ?? null, p_calendar: calendarId });
     setChecking(null);
     if (err) return;
     const positions = (data as number[]) ?? [];

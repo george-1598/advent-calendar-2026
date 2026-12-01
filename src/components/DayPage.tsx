@@ -14,6 +14,7 @@ import { badgeIcon } from '../lib/badgeIcons';
 import ErrorBoundary from './ErrorBoundary';
 import { MemoryBox } from './Memories';
 import DoorOpening, { doorSeen } from './DoorOpening';
+import { useViewAs } from '../lib/viewAs';
 
 interface Quest {
   day: number;
@@ -27,11 +28,13 @@ const FALLBACK_COLOR = '#7A231C';
 /** A full page for one day: hero header, the day's quest/game, and the gift once solved. */
 export default function DayPage({ day, code }: { day: number; code?: string }) {
   const now = useNow();
-  const { current: calendar, currentId: calendarId, canEdit } = useCalendars();
+  const { current: calendar, currentId: calendarId, canEdit, canPeek } = useCalendars();
+  const { viewAs } = useViewAs();
+  const viewAsId = viewAs?.id;
   const { byDay } = useProgress();
   const progress = byDay[day];
   const solved = Boolean(progress?.solved_at);
-  const canOpen = isUnlocked(day, now) || canEdit;
+  const canOpen = isUnlocked(day, now) || canPeek;
   const color = dayColor() ?? FALLBACK_COLOR;
   const date = new Date(Date.UTC(YEAR, 11, day)).toLocaleDateString('en-GB', {
     weekday: 'long',
@@ -63,16 +66,20 @@ export default function DayPage({ day, code }: { day: number; code?: string }) {
     if (!canOpen) return;
     let cancelled = false;
     // The server returns this player's own version of the quest (or the default).
-    supabase.rpc('get_quest', { p_day: day, p_calendar: calendarId }).then(({ data }) => {
+    // Previewing as a player: their version instead.
+    const request = viewAsId
+      ? supabase.rpc('admin_view_as_quest', { p_user: viewAsId, p_day: day, p_calendar: calendarId })
+      : supabase.rpc('get_quest', { p_day: day, p_calendar: calendarId });
+    request.then(({ data }) => {
       if (!cancelled) setQuest((data as Quest | null) ?? null);
     });
     return () => {
       cancelled = true;
     };
-  }, [day, canOpen, calendarId]);
+  }, [day, canOpen, calendarId, viewAsId]);
 
-  const prev = day > 1 && (isUnlocked(day - 1, now) || canEdit) ? day - 1 : null;
-  const next = day < TOTAL_DAYS && (isUnlocked(day + 1, now) || canEdit) ? day + 1 : null;
+  const prev = day > 1 && (isUnlocked(day - 1, now) || canPeek) ? day - 1 : null;
+  const next = day < TOTAL_DAYS && (isUnlocked(day + 1, now) || canPeek) ? day + 1 : null;
 
   return (
     <article className="day-page" style={{ '--day': color } as CSSProperties}>

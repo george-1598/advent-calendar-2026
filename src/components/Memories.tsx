@@ -32,7 +32,7 @@ export function useMemories(): [Memory[] | null, () => void] {
 /** After solving: add a photo to remember the day (only you and the calendar's creator can see it). */
 export function MemoryBox({ day }: { day: number }) {
   const { session } = useAuth();
-  const { current, currentId, canEdit } = useCalendars();
+  const { current, currentId, canPeek } = useCalendars();
   const [list, reload] = useMemories();
   const memory = list?.find((m) => m.day === day);
   const [busy, setBusy] = useState(false);
@@ -40,7 +40,7 @@ export function MemoryBox({ day }: { day: number }) {
   const [caption, setCaption] = useState('');
   const [editing, setEditing] = useState(false);
   useEffect(() => setCaption(memory?.caption ?? ''), [memory?.caption]);
-  if (canEdit || list === null) return null;
+  if (canPeek || list === null) return null;
   const who = current.is_main ? 'the organiser' : current.owner_name ?? 'your friend';
   const userId = session?.user.id ?? 'dev';
 

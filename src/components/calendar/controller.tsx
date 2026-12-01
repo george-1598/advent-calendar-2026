@@ -23,8 +23,8 @@ export interface DayState {
 export function useCalendarController() {
   const now = useNow();
   const { byDay, ready } = useProgress();
-  // Admins (main calendar) and creators (their own) can preview locked days.
-  const { canEdit: isAdmin } = useCalendars();
+  // Admins (main calendar), creators (their own) and admins viewing as a player can preview locked days.
+  const { canPeek: isAdmin } = useCalendars();
 
   const [shakingDay, setShakingDay] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);

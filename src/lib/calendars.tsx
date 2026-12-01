@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './supabase';
 import { useAuth } from './auth';
+import { useViewAs } from './viewAs';
 
 /** The organiser's calendar, which everyone plays. */
 export const MAIN_CALENDAR = '00000000-0000-0000-0000-000000000001';
@@ -21,6 +22,8 @@ interface CalendarsState {
   currentId: string;
   /** The viewer can edit the current calendar (and open its days early). */
   canEdit: boolean;
+  /** The viewer can open locked days: an editor, or an admin previewing a player. */
+  canPeek: boolean;
   select: (id: string) => void;
   refresh: () => void;
 }
@@ -39,6 +42,7 @@ const CalendarsContext = createContext<CalendarsState | null>(null);
 
 export function CalendarsProvider({ children }: { children: ReactNode }) {
   const { session, profile } = useAuth();
+  const { viewAs } = useViewAs();
   const userId = session?.user.id;
   const [calendars, setCalendars] = useState<CalendarInfo[]>([MAIN_INFO]);
   const [loaded, setLoaded] = useState(false);
@@ -80,12 +84,16 @@ export function CalendarsProvider({ children }: { children: ReactNode }) {
     if (loaded && !calendars.some((c) => c.id === currentId)) select(MAIN_CALENDAR);
   }, [loaded, calendars, currentId, select]);
 
-  const current = calendars.find((c) => c.id === currentId) ?? { ...MAIN_INFO, id: currentId, is_main: currentId === MAIN_CALENDAR };
-  const canEdit = current.is_main ? Boolean(profile?.is_admin) : current.is_owner;
+  // Previewing a player: show the calendar being previewed, as a player (no editing).
+  const shownId = viewAs?.calendarId ?? currentId;
+  const found = calendars.find((c) => c.id === shownId) ?? { ...MAIN_INFO, id: shownId, is_main: shownId === MAIN_CALENDAR };
+  const current = viewAs ? { ...found, is_owner: false } : found;
+  const canEdit = viewAs ? false : current.is_main ? Boolean(profile?.is_admin) : current.is_owner;
+  const canPeek = canEdit || Boolean(viewAs);
 
   const value = useMemo(
-    () => ({ calendars, current, currentId, canEdit, select, refresh }),
-    [calendars, current, currentId, canEdit, select, refresh],
+    () => ({ calendars, current, currentId: shownId, canEdit, canPeek, select, refresh }),
+    [calendars, current, shownId, canEdit, canPeek, select, refresh],
   );
   return <CalendarsContext.Provider value={value}>{children}</CalendarsContext.Provider>;
 }

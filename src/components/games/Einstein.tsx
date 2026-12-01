@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { GameProps } from './types';
 import { useGameSubmit } from './useSubmit';
 import { MAIN_CALENDAR, useCalendars } from '../../lib/calendars';
+import { useViewAs } from '../../lib/viewAs';
 import { clueText, questionText, type EinsteinPuzzle } from './einsteinLogic';
 
 interface Notes {
@@ -15,7 +16,8 @@ interface Notes {
 export default function Einstein({ day, content, solved, step }: GameProps) {
   const p = content.einstein as EinsteinPuzzle | undefined;
   const { currentId } = useCalendars();
-  const key = `advent-einstein-${currentId === MAIN_CALENDAR ? '' : `${currentId}-`}${day}-${step ?? 0}`;
+  const { viewAs: previewing } = useViewAs();
+  const key = `advent-einstein-${previewing ? `as-${previewing.id}-` : ''}${currentId === MAIN_CALENDAR ? '' : `${currentId}-`}${day}-${step ?? 0}`;
   const blank = (): Notes => ({ shown: 1, table: (p?.people ?? []).map(() => (p?.categories ?? []).map(() => -1)) });
   const [notes, setNotes] = useState<Notes>(() => {
     try {

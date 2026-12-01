@@ -38,14 +38,14 @@ const EMOJIS = ['❤️', '😍', '🥹', '😂', '🎉', '🤯'];
 /** After solving: send the creator a little thank-you (shown in their activity feed). */
 export function ThanksBox({ day }: { day: number }) {
   const { notes, refreshNotes } = useProgress();
-  const { current, currentId, canEdit } = useCalendars();
+  const { current, currentId, canPeek } = useCalendars();
   const sent = notes.find((n) => n.kind === 'thanks' && n.day === day);
   const [open, setOpen] = useState(false);
   const [emoji, setEmoji] = useState(sent?.emoji ?? '❤️');
   const [text, setText] = useState(sent?.body ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (canEdit) return null; // creators previewing their own calendar
+  if (canPeek) return null; // creators previewing their own calendar, or an admin viewing as a player
   const to = current.is_main ? 'the organiser' : current.owner_name ?? 'your friend';
 
   if (sent && !open) {

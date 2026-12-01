@@ -16,6 +16,7 @@ import AboutView from './components/AboutView';
 import LoginView from './components/LoginView';
 import JoinPage from './components/JoinPage';
 import { isCreator, signOut, useAuth } from './lib/auth';
+import { useViewAs } from './lib/viewAs';
 
 export type View = 'calendar' | 'badges' | 'about';
 
@@ -38,6 +39,20 @@ export default function App() {
   const route = useRoute();
   const { calendars, currentId, select } = useCalendars();
   const hasOwnCalendar = calendars.some((c) => c.is_owner);
+  const { viewAs, stop: stopViewAs, startFresh } = useViewAs();
+
+  // The admin and creator pages edit as yourself, so going to them ends a "view as" preview.
+  // (Only on navigating there: a preview is started from the admin page itself.)
+  const [lastRoute, setLastRoute] = useState(route.name);
+  if (lastRoute !== route.name) {
+    setLastRoute(route.name);
+    if (viewAs && (route.name === 'admin' || route.name === 'mine')) stopViewAs();
+  }
+  // Starting a preview lands on the calendar.
+  const viewAsId = viewAs?.id;
+  useEffect(() => {
+    if (viewAsId) setView('calendar');
+  }, [viewAsId]);
 
   // Links like #/c/<id>/day/7/CODE (treasure QR codes) switch to that calendar first.
   useEffect(() => {
@@ -88,6 +103,26 @@ export default function App() {
           <div className="nav nav--plain">Advent Calendar 2026</div>
         )}
       </header>
+
+      {viewAs && session && (
+        <div className="view-as-bar" role="status">
+          <span>
+            👀 Viewing as <strong>{viewAs.name}</strong>
+            <small>Answers you try here aren’t saved.</small>
+          </span>
+          <button onClick={startFresh} title="Play their days as if none were solved yet">
+            Start fresh
+          </button>
+          <button
+            onClick={() => {
+              stopViewAs();
+              openAdmin('players');
+            }}
+          >
+            Exit
+          </button>
+        </div>
+      )}
 
       <main className="main">
         {loading ? null : route.name === 'join' ? (

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useUnlocks } from './unlocks';
 import { useAuth } from './auth';
+import { useViewAs } from './viewAs';
 import { supabase } from './supabase';
 
 export type ThemeId = 'classic' | 'presents' | 'carousel' | 'books' | 'scratch' | 'village' | 'ornaments' | 'mailroom' | 'crackers' | 'musicbox';
@@ -98,7 +99,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState<ThemeId>(initialTheme);
   const { isUnlocked } = useUnlocks();
   // A locked theme (e.g. saved on another device before a reset) falls back to Classic.
-  const theme: ThemeId = devOverride || isUnlocked(chosen) ? chosen : 'classic';
+  const own: ThemeId = devOverride || isUnlocked(chosen) ? chosen : 'classic';
+  // Previewing a player: show their theme, without changing the admin's own choice.
+  const { viewAs } = useViewAs();
+  const theme: ThemeId = viewAs ? (isThemeId(viewAs.theme) ? viewAs.theme : 'classic') : own;
   const setTheme = (t: ThemeId) => {
     if (devOverride || isUnlocked(t)) setChosen(t);
   };
@@ -108,8 +112,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const signedIn = Boolean(session?.user?.id);
   useEffect(() => {
     // (Supabase only sends a request once it's awaited or .then()'d.)
-    if (signedIn) supabase.rpc('touch_presence', { p_theme: theme }).then(() => undefined);
-  }, [signedIn, theme]);
+    if (signedIn) supabase.rpc('touch_presence', { p_theme: own }).then(() => undefined);
+  }, [signedIn, own]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

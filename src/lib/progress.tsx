@@ -9,6 +9,7 @@ import {
 import { supabase } from './supabase';
 import { useAuth } from './auth';
 import { useCalendars } from './calendars';
+import { useViewAs } from './viewAs';
 
 export interface DayProgress {
   day: number;
@@ -72,15 +73,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();
   const userId = session?.user.id;
   const { currentId: calendarId } = useCalendars();
+  // An admin previewing a player: load that player's data, and keep answers in memory only.
+  const { viewAs, freshRev } = useViewAs();
+  const viewAsId = viewAs?.id;
   const [byDay, setByDay] = useState<Record<number, DayProgress>>({});
   const [ready, setReady] = useState<Set<number> | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
   // Reload just the notes (after sending a thank-you or reading a hint).
   const refreshNotes = useCallback(() => {
+    if (viewAsId) return;
     supabase.rpc('my_notes', { p_calendar: calendarId }).then(({ data, error }) => {
       if (!error && Array.isArray(data)) setNotes(data as Note[]);
     });
-  }, [calendarId]);
+  }, [calendarId, viewAsId]);
 
   // Which open days are filled in: on load, when coming back to the app, and every few minutes,
   // so a day the creator adds later shows up without a reload.
@@ -92,9 +97,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     if (!userId && !devPreview) return;
     let cancelled = false;
     const load = () => {
-      supabase.rpc('ready_days', { p_calendar: calendarId }).then(({ data, error }) => {
+      const readyDays = viewAsId
+        ? supabase.rpc('admin_view_as_ready', { p_user: viewAsId, p_calendar: calendarId })
+        : supabase.rpc('ready_days', { p_calendar: calendarId });
+      readyDays.then(({ data, error }) => {
         if (!cancelled && !error && Array.isArray(data)) setReady(new Set(data as number[]));
       });
+      // Notes (hints sent, thank-yous) aren't part of the preview: reading them would mark them read.
+      if (viewAsId) return;
       supabase.rpc('my_notes', { p_calendar: calendarId }).then(({ data, error }) => {
         if (!cancelled && !error && Array.isArray(data)) setNotes(data as Note[]);
       });
@@ -108,13 +118,18 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       document.removeEventListener('visibilitychange', onVisible);
       window.clearInterval(id);
     };
-  }, [userId, calendarId]);
+  }, [userId, calendarId, viewAsId]);
 
   useEffect(() => {
     setByDay({});
     if (!userId) return;
+    // "Start fresh" in a preview: play the player's days as if none were done yet.
+    if (viewAsId && freshRev > 0) return;
     let cancelled = false;
-    supabase.rpc('get_my_progress', { p_calendar: calendarId }).then(({ data, error }) => {
+    const request = viewAsId
+      ? supabase.rpc('admin_view_as_progress', { p_user: viewAsId, p_calendar: calendarId })
+      : supabase.rpc('get_my_progress', { p_calendar: calendarId });
+    request.then(({ data, error }) => {
       if (cancelled || error || !data) return;
       const rows = data as DayProgress[];
       setByDay(Object.fromEntries(rows.map((row) => [row.day, row])));
@@ -122,7 +137,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [userId, calendarId]);
+  }, [userId, calendarId, viewAsId, freshRev]);
 
   const store = (day: number, result: SubmitResult) =>
     setByDay((prev) => ({
@@ -142,18 +157,30 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     }));
 
   const submit = useCallback(async (day: number, answer: string) => {
-    const { data, error } = await supabase.rpc('submit_answer', { p_day: day, p_answer: answer, p_calendar: calendarId });
+    const now = byDay[day];
+    const { data, error } = viewAsId
+      ? await supabase.rpc('admin_view_as_check', {
+          p_user: viewAsId,
+          p_day: day,
+          p_answer: answer,
+          p_step: now?.chain_step ?? 0,
+          p_attempts: now?.attempts ?? 0,
+          p_calendar: calendarId,
+        })
+      : await supabase.rpc('submit_answer', { p_day: day, p_answer: answer, p_calendar: calendarId });
     if (error) throw new Error(error.message);
     const result = data as SubmitResult;
     store(day, result);
     return result;
-  }, [calendarId]);
+  }, [calendarId, viewAsId, byDay]);
 
   const giveUp = useCallback(async (day: number) => {
-    const { data, error } = await supabase.rpc('give_up', { p_day: day, p_calendar: calendarId });
+    const { data, error } = viewAsId
+      ? await supabase.rpc('admin_view_as_give_up', { p_user: viewAsId, p_day: day, p_attempts: byDay[day]?.attempts ?? 0, p_calendar: calendarId })
+      : await supabase.rpc('give_up', { p_day: day, p_calendar: calendarId });
     if (error) throw new Error(error.message);
     store(day, data as SubmitResult);
-  }, [calendarId]);
+  }, [calendarId, viewAsId, byDay]);
 
   const solvedCount = Object.values(byDay).filter((p) => p.solved_at).length;
 

@@ -1541,3 +1541,38 @@ span.feed-photo { height: 140px; }
 .dial-svg:focus:not(:focus-visible) { outline: none; }
 .dial-labels span { display: flex; align-items: center; gap: 6px; }
 .dial-labels span:last-child { justify-content: flex-end; }
+
+/* ---------- Admin "view as player" preview ---------- */
+.admin-view-as {
+  justify-self: start;
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.view-as-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  background: #1d1a17;
+  color: #fff;
+  font-size: 14px;
+}
+.view-as-bar > span { flex: 1 1 200px; display: grid; gap: 2px; }
+.view-as-bar small { opacity: 0.7; font-size: 12px; }
+.view-as-bar button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  font-size: 13px;
+}
+.view-as-bar button:last-child { background: #fff; color: #1d1a17; border-color: #fff; font-weight: 600; }

@@ -5,6 +5,9 @@ import { THEME_CHAIN } from '../../lib/unlocks';
 import { TOTAL_DAYS, isToday, isUnlocked, unlockAt } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
 import { MAIN_CALENDAR } from '../../lib/calendars';
+import { useViewAs } from '../../lib/viewAs';
+import { goHome } from '../../lib/route';
+import { useAuth } from '../../lib/auth';
 
 interface PlayerProgress {
   day: number;
@@ -96,6 +99,13 @@ export default function PlayersTab({ calendarId = MAIN_CALENDAR }: { calendarId?
   const [open, setOpen] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState('');
+  const { start: startViewAs } = useViewAs();
+  const isAdmin = Boolean(useAuth().profile?.is_admin);
+  const viewAs = (p: Player) => {
+    startViewAs({ id: p.id, name: p.name, calendarId, theme: p.current_theme });
+    goHome();
+    window.scrollTo(0, 0);
+  };
 
   const load = () => {
     setError(null);
@@ -201,6 +211,11 @@ export default function PlayersTab({ calendarId = MAIN_CALENDAR }: { calendarId?
 
             {isOpen && (
               <div className="admin-detail">
+                {isAdmin && (
+                  <button className="admin-view-as" onClick={() => viewAs(p)}>
+                    👀 View calendar as {p.name}
+                  </button>
+                )}
                 {calendarId === MAIN_CALENDAR && !p.is_admin && <RoleControl player={p} onChanged={load} />}
                 <dl className="admin-stats">
                   <div><dt>Email</dt><dd>{p.email}</dd></div>

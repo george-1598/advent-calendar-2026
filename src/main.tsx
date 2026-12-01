@@ -8,6 +8,7 @@ import { ProgressProvider } from './lib/progress';
 import { CalendarsProvider } from './lib/calendars';
 import { ThemeProvider } from './lib/theme';
 import { UnlocksProvider } from './lib/unlocks';
+import { ViewAsProvider } from './lib/viewAs';
 import './styles.css';
 import './themes.css';
 import './themes-more.css';
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
     <AuthProvider>
+      <ViewAsProvider>
       <CalendarsProvider>
         <ProgressProvider>
           <UnlocksProvider>
@@ -28,6 +30,7 @@ createRoot(document.getElementById('root')!).render(
           </UnlocksProvider>
         </ProgressProvider>
       </CalendarsProvider>
+      </ViewAsProvider>
     </AuthProvider>
     </ErrorBoundary>
   </StrictMode>,
