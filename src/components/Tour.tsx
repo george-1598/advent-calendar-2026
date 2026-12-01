@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useAuth } from '../lib/auth';
 
 const SLIDES = [
-  { emoji: '🚪', title: 'A new door every day', text: 'From December 1 to 25, one door opens each midnight (Bucharest time). Find today’s door: it moves around every day!' },
+  { emoji: '🚪', title: 'A new door every day', text: 'From December 1 to 25, one door opens each evening at 21:30 (Bucharest time). Find today’s door: it moves around every day!' },
   { emoji: '🧩', title: 'Solve it for a little reward', text: 'Behind each door is a riddle, puzzle or game. Get it right and today’s little reward is yours. Stuck? Hints unlock as you try.' },
   { emoji: '⭐', title: 'Collect a badge every day', text: 'Every day you solve earns you a badge. Keep collecting… something special happens at the end of the calendar.' },
   { emoji: '🎨', title: 'Hidden themes', text: 'The calendar can change its look. New themes are hidden inside the calendar itself; keep an eye out for clues.' },

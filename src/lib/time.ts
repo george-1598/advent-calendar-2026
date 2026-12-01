@@ -8,8 +8,12 @@ const DAY = 24 * HOUR;
 // change inside the advent window, so a fixed offset is exact.
 const BUCHAREST_OFFSET = 2 * HOUR;
 
-/** Instant (ms since epoch) when a day's door opens: 00:00 Bucharest time on Dec <day>. */
-export const unlockAt = (day: number) => Date.UTC(YEAR, 11, day) - BUCHAREST_OFFSET;
+// Doors open 2.5 hours before midnight: Dec <day>'s door opens at 21:30 on the evening before.
+// (Keep in sync with public.unlock_at in the database, which enforces it.)
+export const OPEN_EARLY = 2.5 * HOUR;
+
+/** Instant (ms since epoch) when a day's door opens: 21:30 Bucharest time on the evening before Dec <day>. */
+export const unlockAt = (day: number) => Date.UTC(YEAR, 11, day) - BUCHAREST_OFFSET - OPEN_EARLY;
 
 export const isUnlocked = (day: number, now: number) => now >= unlockAt(day);
 

@@ -12,7 +12,7 @@ const SECTIONS: Section[] = [
     icon: '🚪',
     title: 'The doors',
     body: [
-      'From December 1 to 25, a new door opens every midnight (Bucharest time). Locked doors show a countdown.',
+      'From December 1 to 25, a new door opens every evening at 21:30 (Bucharest time), ready for the next day. Locked doors show a countdown.',
       'The days are shuffled every morning, so part of the fun is finding today’s door. Doors stay open: you can catch up on missed days anytime.',
       'A 🛠️ on an open door means it’s still being prepared. Check back later.',
     ],

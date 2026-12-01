@@ -1,13 +1,14 @@
-import { now } from './time';
+import { OPEN_EARLY, now } from './time';
 import { rng, shuffle } from './random';
 
 /**
  * Today's date in Bucharest as a number (e.g. 20261207). Calendar layouts mix it
  * into their seeds, so the days are rearranged once a day (the same for everyone,
  * and stable for the whole day, including when coming back from a day page).
+ * The day turns over when the new door opens (21:30), so a fresh door never jumps at midnight.
  */
 export const TODAY_KEY = (() => {
-  const d = new Date(now() + 2 * 3_600_000);
+  const d = new Date(now() + 2 * 3_600_000 + OPEN_EARLY);
   return d.getUTCFullYear() * 10_000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
 })();
 
