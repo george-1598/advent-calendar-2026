@@ -43,7 +43,7 @@ export default function Memory({ day, content, solved }: GameProps) {
 
   const cols = deck.length <= 6 || deck.length === 9 ? 3 : 4;
   return (
-    <div className="game memory">
+    <div className="game memory-match">
       {content.prompt && <p className="day-prompt">{content.prompt}</p>}
       <p className="game-help">
         {done ? `All pairs found in ${moves} moves!` : `Find the ${images.length} pairs · ${moves} moves`}
