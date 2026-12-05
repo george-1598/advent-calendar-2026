@@ -2,6 +2,8 @@ import type { GameContent, GameKind } from '../games/types';
 import { toMorse } from '../games/morseCode';
 import { EXAMPLE_SUSPECTS } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY } from '../games/einsteinLogic';
+import { DOORS_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
+import { DOORS, encodeColors } from '../games/doorArt';
 
 /** A ready-made example quest. Loads into the editor; the gift is left for the creator to write. */
 export interface QuestTemplate {
@@ -12,6 +14,8 @@ export interface QuestTemplate {
   content: GameContent;
   answers: string[];
   hint?: string;
+  /** The example still needs the creator's own photo(s). */
+  photo?: boolean;
 }
 
 export const TEMPLATES: QuestTemplate[] = [
@@ -163,6 +167,169 @@ export const TEMPLATES: QuestTemplate[] = [
     content: { prompt: 'Where the cold things sleep, behind the milk… 🧊 Find the code!' },
     answers: ['NORTHPOLE'],
     hint: 'Open the fridge',
+  },
+  {
+    id: 'song',
+    label: '🎵 Song guess: a carol on the bells',
+    title: 'Name that carol',
+    kind: 'song',
+    content: { prompt: 'Which Christmas song is the music box playing? 🎶', melody: 'E5 E5 E5:2 E5 E5 E5:2 E5 G5 C5:1.5 D5:0.5 E5:4', tempo: 140 },
+    answers: ['Jingle Bells'],
+    hint: 'Dashing through the snow…',
+  },
+  {
+    id: 'rebus',
+    label: '🧩 Rebus: pictures + letters',
+    title: 'Read the pictures',
+    kind: 'rebus',
+    content: { prompt: 'What do the pictures say?', rebus: '🐝 + LIEVE', emojiHints: ['Something to do with Santa'] },
+    answers: ['believe'],
+    hint: 'Say the picture out loud',
+  },
+  {
+    id: 'plate',
+    label: '🚗 Number plate riddle: Christmas Eve',
+    title: 'The mystery plate',
+    kind: 'plate',
+    content: {
+      prompt: 'This plate tells a story. What does it mean?',
+      plate: { text: 'BV 24 DEC', clues: ['A county in Romania (Brașov)', 'A day of the month', 'Read it as a month'] },
+    },
+    answers: ['Christmas Eve', 'Brasov 24 December', 'Christmas Eve in Brasov'],
+  },
+  {
+    id: 'higherlower',
+    label: '📈 Higher or lower: how old is it?',
+    title: 'Older or younger?',
+    kind: 'higherlower',
+    content: {
+      prompt: 'Change these to things from your own family! 📈',
+      hl: {
+        question: 'Older or younger?',
+        up: 'Older',
+        down: 'Younger',
+        items: [
+          { label: 'The family dog', value: 7, unit: 'years', emoji: '🐶' },
+          { label: 'Grandma’s piano', value: 63, unit: 'years', emoji: '🎹' },
+          { label: 'Our Christmas tree stand', value: 25, unit: 'years', emoji: '🎄' },
+          { label: 'The red car', value: 41, unit: 'years', emoji: '🚗' },
+          { label: 'Our house', value: 112, unit: 'years', emoji: '🏡' },
+        ],
+      },
+    },
+    answers: [HL_DONE],
+  },
+  {
+    id: 'lights',
+    label: '💡 Light up the tree: lights-out puzzle',
+    title: 'Light up the tree',
+    kind: 'lights',
+    content: { prompt: 'The tree lights got all mixed up! Can you switch them all on? 🎄', lights: { difficulty: 2 } },
+    answers: [LIGHTS_DONE],
+    hint: 'Tapping a bulb twice undoes it, so the order doesn’t matter, only which bulbs you tap',
+  },
+  {
+    id: 'doormemory',
+    label: '🚪 Door memory: knock in order',
+    title: 'Knock knock',
+    kind: 'doormemory',
+    content: { prompt: 'Watch which doors open, then knock in the same order 🚪', doors: { count: 4, rounds: 5, speed: 2 } },
+    answers: [DOORS_DONE],
+  },
+  {
+    id: 'paintdoor',
+    label: '🎨 Paint the door: from memory',
+    title: 'Paint the door',
+    kind: 'paintdoor',
+    content: { prompt: 'Remember this door? Paint it from memory! 🎨', paint: { design: 0, show: 5 } },
+    answers: [encodeColors(DOORS[0], DOORS[0].example)],
+  },
+  {
+    id: 'wreath',
+    label: '🎄 Decorate the wreath',
+    title: 'Finish the wreath',
+    kind: 'wreath',
+    content: { prompt: 'Help me finish the wreath for the front door 🎄', wreath: { bows: 5, cones: 3, oranges: 2, mistletoe: 3, message: 'Merry Christmas!' } },
+    answers: [WREATH_DONE],
+  },
+  {
+    id: 'unwrap',
+    label: '🍫 Unwrap the chocolate',
+    title: 'Something sweet',
+    kind: 'unwrap',
+    content: { prompt: 'Something sweet is hiding under the foil… 🍫', foil: { taps: 6, speed: 2, difficulty: 2, message: 'Love you!' } },
+    answers: [UNWRAP_DONE],
+  },
+  {
+    id: 'postcard',
+    label: '✉️ Stamp the postcard',
+    title: 'A postcard from Viscri',
+    kind: 'postcard',
+    content: { prompt: 'Send a postcard! Don’t let the stamps touch the lines ✉️', postcard: { stamps: 3, speed: 2, difficulty: 2, message: 'Wish you were here! ❤️' } },
+    answers: [STAMPS_DONE],
+  },
+  {
+    id: 'frost',
+    label: '❄️ Breath on the window (needs a photo)',
+    title: 'Behind the frosty window',
+    kind: 'frost',
+    content: { prompt: 'Who’s waiting behind the frosty window? ❄️ Upload a photo of someone or something.', frost: { speed: 2 } },
+    answers: ['Santa'],
+    photo: true,
+  },
+  {
+    id: 'zoom',
+    label: '🔍 Zoom reveal (needs a photo)',
+    title: 'What is it?',
+    kind: 'zoom',
+    content: { prompt: 'We’re zoomed in very close… what is it?', steps: 5 },
+    answers: ['Christmas tree'],
+    photo: true,
+  },
+  {
+    id: 'memory',
+    label: '🃏 Memory match (needs 3–8 photos)',
+    title: 'Our favourite moments',
+    kind: 'memory',
+    content: { prompt: 'Match our favourite moments from this year 📸', images: [] },
+    answers: [MEMORY_DONE],
+    photo: true,
+  },
+  {
+    id: 'hotcold',
+    label: '🔥 Hot & cold (needs a photo)',
+    title: 'Find the hidden present',
+    kind: 'hotcold',
+    content: { prompt: 'There’s a present hidden in this photo. Tap around: hot or cold? 🎁' },
+    answers: [],
+    photo: true,
+  },
+  {
+    id: 'jigsaw',
+    label: '🧩 Jigsaw (needs a photo)',
+    title: 'Put it back together',
+    kind: 'jigsaw',
+    content: { prompt: 'Put our favourite photo back together 🧩', jigsaw: { size: 3, guide: true } },
+    answers: [JIGSAW_DONE],
+    photo: true,
+  },
+  {
+    id: 'spotdiff',
+    label: '🔎 Spot the difference (needs a photo)',
+    title: 'Something’s not right',
+    kind: 'spotdiff',
+    content: { prompt: 'Something’s not right in the second photo… 🔍', spots: [] },
+    answers: [SPOTDIFF_DONE],
+    photo: true,
+  },
+  {
+    id: 'thennow',
+    label: '📷 Then and now (needs 2 photos)',
+    title: 'Then and now',
+    kind: 'thennow',
+    content: { prompt: 'Years later… 📷', thennow: { thenLabel: 'Then', nowLabel: '2026', question: 'What’s changed the most?' } },
+    answers: [],
+    photo: true,
   },
   {
     id: 'chain',

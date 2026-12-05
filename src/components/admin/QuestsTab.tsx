@@ -345,7 +345,12 @@ function QuestEditor({
                 [DEFAULT]: { ...form, title: t.title, kind: t.kind, content: t.content, answers: t.answers, hint: t.hint ?? '' },
               }));
               setTemplateRev((r) => r + 1);
-              setMessage({ ok: true, text: 'Example loaded. Make it yours, write the gift, then save.' });
+              setMessage({
+                ok: true,
+                text: t.photo
+                  ? 'Example loaded. Upload your own photo(s), make it yours, write the gift, then save.'
+                  : 'Example loaded. Make it yours, write the gift, then save.',
+              });
             }}
           >
             <option value="">Pick an example…</option>
