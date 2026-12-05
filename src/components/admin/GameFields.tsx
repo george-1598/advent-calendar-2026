@@ -13,7 +13,7 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { GAME_KINDS, MEMORY_DONE } from '../games/types';
+import { GAME_KINDS, MEMORY_DONE, UNWRAP_DONE } from '../games/types';
 import { plain, toMorse } from '../games/morseCode';
 
 interface Props {
@@ -114,6 +114,8 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
     case 'zoom':
       if (!content.image) return 'Upload a photo.';
       return answers.length ? null : 'Add at least one accepted answer.';
+    case 'unwrap':
+      return answers[0] === UNWRAP_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'memory':
       return (content.images ?? []).length >= 3 ? null : 'Upload at least 3 photos (each becomes a pair).';
     case 'emoji':
@@ -359,6 +361,13 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
         <>
           {prompt('Intro (optional)', 'e.g. How well do you really know me? 😏', 2)}
           <TruthsFields content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'unwrap':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Something sweet is hiding under the foil… 🍫', 2)}
+          <UnwrapFields content={content} answers={answers} onChange={onChange} />
         </>
       );
     case 'wavelength':
@@ -1173,5 +1182,37 @@ function WavelengthFields({ content, answers, onChange }: { content: GameContent
       </label>
       <small>The blue middle band solves it. Players hear “so close” in orange, “getting warm” in yellow, and never which way to move.</small>
     </div>
+  );
+}
+
+function UnwrapFields({ content, answers, onChange }: { content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const foil = content.foil ?? {};
+  const set = (patch: Partial<NonNullable<GameContent['foil']>>) => onChange({ ...content, foil: { ...foil, ...patch } }, [UNWRAP_DONE]);
+  // The answer is fixed (finishing the game solves it): store it as soon as this type is picked.
+  useEffect(() => {
+    if (answers[0] !== UNWRAP_DONE) onChange(content, [UNWRAP_DONE]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <label>
+        <span>Taps allowed</span>
+        <input type="number" min={3} max={12} value={foil.taps ?? 6} onChange={(e) => set({ taps: Math.max(3, Math.min(12, Number(e.target.value) || 6)) })} />
+        <small>Each tap tears a strip a bit wider than a perfect share, so there’s about one spare tap. More taps means narrower strips (harder to aim).</small>
+      </label>
+      <label>
+        <span>Speed</span>
+        <select value={foil.speed ?? 2} onChange={(e) => set({ speed: Number(e.target.value) })}>
+          <option value={1}>Slow</option>
+          <option value={2}>Medium</option>
+          <option value={3}>Fast</option>
+        </select>
+      </label>
+      <label>
+        <span>Written on the chocolate (optional)</span>
+        <input value={foil.message ?? ''} maxLength={24} placeholder="e.g. Love you! ❤️" onChange={(e) => set({ message: e.target.value })} />
+        <small>Shows up as the foil comes off.</small>
+      </label>
+    </>
   );
 }

@@ -1,7 +1,7 @@
 export type GameKind =
   | 'riddle' | 'wordle' | 'song' | 'map' | 'quiz' | 'timeline' | 'anagram' | 'treasure'
   | 'morse' | 'zoom' | 'memory' | 'emoji' | 'hangman' | 'cipher' | 'hotcold'
-  | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength';
+  | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -23,11 +23,14 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'suspects', label: 'The four suspects (who did it?)' },
   { id: 'einstein', label: 'Einstein puzzle (logic grid mystery)' },
   { id: 'wavelength', label: 'Wavelength (set the needle on a scale)' },
+  { id: 'unwrap', label: 'Unwrap the chocolate (tear off the foil in time)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
 /** Answer stored for memory match (finishing the board is the solution). */
 export const MEMORY_DONE = 'memory complete';
+/** Answer stored for unwrap the chocolate (getting all the foil off is the solution). */
+export const UNWRAP_DONE = 'chocolate unwrapped';
 
 export interface GameContent {
   prompt?: string;
@@ -70,6 +73,8 @@ export interface GameContent {
   einstein?: import('./einsteinLogic').EinsteinPuzzle;
   /** wavelength: the two ends of the scale and the clue */
   spectrum?: { left: string; right: string; clue: string };
+  /** unwrap: taps allowed (3–12), tearer speed (1 slow – 3 fast), text on the chocolate */
+  foil?: { taps?: number; speed?: number; message?: string };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }
