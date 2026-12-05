@@ -73,8 +73,8 @@ export interface GameContent {
   einstein?: import('./einsteinLogic').EinsteinPuzzle;
   /** wavelength: the two ends of the scale and the clue */
   spectrum?: { left: string; right: string; clue: string };
-  /** unwrap: taps allowed (3–12), tearer speed (1 slow – 3 fast), text on the chocolate */
-  foil?: { taps?: number; speed?: number; message?: string };
+  /** unwrap: taps allowed (3–12), tearer speed (1 slow – 3 fast), difficulty (1 very easy – 4 hard), text on the chocolate */
+  foil?: { taps?: number; speed?: number; difficulty?: number; message?: string };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }

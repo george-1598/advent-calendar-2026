@@ -4,9 +4,19 @@ import { useGameSubmit } from './useSubmit';
 import { playChime, playTear } from '../../lib/sound';
 
 /** How long the tearer takes to cross the bar once, by speed setting. */
-const CROSS_SECONDS: Record<number, number> = { 1: 3.2, 2: 2.3, 3: 1.6 };
+const CROSS_SECONDS: Record<number, number> = { 1: 4, 2: 2.9, 3: 2 };
 /** The foil is tracked as this many thin columns. */
 const CELLS = 120;
+/**
+ * Difficulty (1 very easy – 4 hard): how much wider than a perfect share each tear is,
+ * and how narrow a leftover sliver of foil can be before it just falls off by itself (in columns).
+ */
+const DIFFICULTY: Record<number, { width: number; crumb: number }> = {
+  1: { width: 2.1, crumb: 10 },
+  2: { width: 1.7, crumb: 7 },
+  3: { width: 1.4, crumb: 4 },
+  4: { width: 1.15, crumb: 0 },
+};
 
 interface Piece {
   id: number;
@@ -24,8 +34,11 @@ export default function Unwrap({ day, content, solved }: GameProps) {
   const taps = Math.max(3, Math.min(12, content.foil?.taps ?? 6));
   const speed = Math.max(1, Math.min(3, content.foil?.speed ?? 2));
   const message = content.foil?.message?.trim() || '';
-  // Each tear is a bit wider than a perfect share, so one or two taps can be "spare".
-  const tearWidth = 1.25 / taps;
+  const level = DIFFICULTY[content.foil?.difficulty ?? 2] ?? DIFFICULTY[2];
+  // Each tear is wider than a perfect share, so some taps can be "spare" (more on easier settings).
+  const tearWidth = Math.min(0.6, level.width / taps);
+  // The tearer stays fully on the bar: its centre runs from one half-width in to the other.
+  const centre = (p: number) => tearWidth / 2 + p * (1 - tearWidth);
 
   const { busy, error, run } = useGameSubmit(day);
   const [covered, setCovered] = useState<boolean[]>(() => Array(CELLS).fill(!solved));
@@ -44,7 +57,7 @@ export default function Unwrap({ day, content, solved }: GameProps) {
     const tick = (t: number) => {
       const phase = ((t - start) / (CROSS_SECONDS[speed] * 1000)) % 2;
       pos.current = phase <= 1 ? phase : 2 - phase;
-      if (marker.current) marker.current.style.left = `${pos.current * 100}%`;
+      if (marker.current) marker.current.style.left = `${centre(pos.current) * 100}%`;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -55,7 +68,7 @@ export default function Unwrap({ day, content, solved }: GameProps) {
 
   const tear = useCallback(() => {
     if (state !== 'playing' || busy) return;
-    const x = pos.current;
+    const x = centre(pos.current);
     const from = Math.max(0, x - tearWidth / 2);
     const to = Math.min(1, x + tearWidth / 2);
     let removed = 0;
@@ -71,9 +84,15 @@ export default function Unwrap({ day, content, solved }: GameProps) {
     setUsed(usedNow);
     if (removed) {
       playTear();
+      const flying: Piece[] = [{ id: Math.random(), from, to, spin: Math.random() * 80 - 40 }];
+      // Slivers left too thin to hold on just fall off too.
+      for (const r of foilRuns(next)) {
+        if (r.to - r.from > level.crumb) continue;
+        for (let i = r.from; i < r.to; i++) next[i] = false;
+        flying.push({ id: Math.random(), from: r.from / CELLS, to: r.to / CELLS, spin: Math.random() * 120 - 60 });
+      }
       setCovered(next);
-      const id = Date.now() + Math.random();
-      setPieces((p) => [...p.slice(-5), { id, from, to, spin: Math.random() * 80 - 40 }]);
+      setPieces((p) => [...p.slice(-6), ...flying]);
     } else {
       setShake((n) => n + 1); // tapped where the foil was already gone
     }
@@ -87,7 +106,7 @@ export default function Unwrap({ day, content, solved }: GameProps) {
       // Counts as a wrong try (hints unlock after a few, like other games).
       void run('foil left');
     }
-  }, [state, busy, tearWidth, covered, used, taps, run]);
+  }, [state, busy, tearWidth, covered, used, taps, run, level.crumb]);
 
   // Space bar or Enter tears too.
   useEffect(() => {
@@ -109,14 +128,7 @@ export default function Unwrap({ day, content, solved }: GameProps) {
     setState('playing');
   };
 
-  // The foil still on the bar, as runs of neighbouring columns.
-  const runs: { from: number; to: number }[] = [];
-  covered.forEach((c, i) => {
-    if (!c) return;
-    const last = runs[runs.length - 1];
-    if (last && last.to === i) last.to = i + 1;
-    else runs.push({ from: i, to: i + 1 });
-  });
+  const runs = foilRuns(covered);
 
   const done = state === 'won';
   return (
@@ -163,8 +175,9 @@ export default function Unwrap({ day, content, solved }: GameProps) {
 
         <div className="unwrap-track" aria-hidden="true">
           {state === 'playing' && (
-            <div className="unwrap-tearer" ref={marker} style={{ width: `${tearWidth * 100}%`, left: `${pos.current * 100}%` }}>
-              <span>▲</span>
+            <div className="unwrap-tearer" ref={marker} style={{ width: `${tearWidth * 100}%`, left: `${centre(pos.current) * 100}%` }}>
+              <span className="unwrap-blade" />
+              <span className="unwrap-knob" />
             </div>
           )}
         </div>
@@ -184,4 +197,16 @@ export default function Unwrap({ day, content, solved }: GameProps) {
       {error && <p className="form-error">{error}</p>}
     </div>
   );
+}
+
+/** The foil still on the bar, as runs of neighbouring columns. */
+function foilRuns(covered: boolean[]): { from: number; to: number }[] {
+  const runs: { from: number; to: number }[] = [];
+  covered.forEach((c, i) => {
+    if (!c) return;
+    const last = runs[runs.length - 1];
+    if (last && last.to === i) last.to = i + 1;
+    else runs.push({ from: i, to: i + 1 });
+  });
+  return runs;
 }

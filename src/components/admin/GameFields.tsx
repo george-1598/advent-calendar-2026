@@ -1196,9 +1196,19 @@ function UnwrapFields({ content, answers, onChange }: { content: GameContent; an
   return (
     <>
       <label>
+        <span>Difficulty</span>
+        <select value={foil.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+          <option value={1}>Very easy: wide tears, leftover slivers fall off</option>
+          <option value={2}>Easy</option>
+          <option value={3}>Medium</option>
+          <option value={4}>Hard: narrow tears, every sliver counts</option>
+        </select>
+        <small>How wide each tear is and how forgiving the game is with thin strips of foil left behind.</small>
+      </label>
+      <label>
         <span>Taps allowed</span>
         <input type="number" min={3} max={12} value={foil.taps ?? 6} onChange={(e) => set({ taps: Math.max(3, Math.min(12, Number(e.target.value) || 6)) })} />
-        <small>Each tap tears a strip a bit wider than a perfect share, so there’s about one spare tap. More taps means narrower strips (harder to aim).</small>
+        <small>Fewer taps means wider tears (each tap covers more of the bar), so it doesn’t get harder, just shorter.</small>
       </label>
       <label>
         <span>Speed</span>
