@@ -13,7 +13,7 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { DOORS_DONE, GAME_KINDS, HL_DONE, JIGSAW_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { DOORS_DONE, GAME_KINDS, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
 import { useImageUrl } from '../games/QuestImage';
 import { usePhotoSize } from '../games/photoSize';
@@ -125,6 +125,11 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers[0] === UNWRAP_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'postcard':
       return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'lights':
+      return answers[0] === LIGHTS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'thennow':
+      if (!content.thennow?.then || !content.thennow?.now) return 'Upload both photos.';
+      return answers.length ? null : 'Add at least one accepted answer.';
     case 'rebus':
       if (!content.rebus?.trim()) return 'Write the rebus.';
       return answers.length ? null : 'Add at least one accepted answer.';
@@ -405,6 +410,49 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
           <TruthsFields content={content} answers={answers} onChange={onChange} />
         </>
       );
+    case 'lights':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. The tree lights are all mixed up! Can you fix them? 🎄', 2)}
+          <label>
+            <span>Difficulty</span>
+            <select value={content.lights?.difficulty ?? 2} onChange={(e) => onChange({ ...content, lights: { difficulty: Number(e.target.value) } }, [LIGHTS_DONE])}>
+              <option value={1}>Easy (small tree, lightly mixed up)</option>
+              <option value={2}>Medium</option>
+              <option value={3}>Hard (well mixed up)</option>
+            </select>
+            <small>Every puzzle is mixed up from a fully lit tree, so it can always be solved.</small>
+          </label>
+          <FixedAnswer answers={answers} value={LIGHTS_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    case 'thennow': {
+      const tn = content.thennow ?? {};
+      const setTn = (patch: Partial<NonNullable<GameContent['thennow']>>) => setContent({ thennow: { ...tn, ...patch } });
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. 20 years later… 📷', 2)}
+          <div className="admin-thennow">
+            <div className="admin-field">
+              <span>Then (old photo)</span>
+              <ImagePicker day={day} value={tn.then} onChange={(then) => setTn({ then })} />
+              <input value={tn.thenLabel ?? ''} placeholder="e.g. 2004" aria-label="Label for the old photo" onChange={(e) => setTn({ thenLabel: e.target.value })} />
+            </div>
+            <div className="admin-field">
+              <span>Now (new photo)</span>
+              <ImagePicker day={day} value={tn.now} onChange={(now) => setTn({ now })} />
+              <input value={tn.nowLabel ?? ''} placeholder="e.g. 2026" aria-label="Label for the new photo" onChange={(e) => setTn({ nowLabel: e.target.value })} />
+            </div>
+          </div>
+          <small>Same place or people, taken from about the same spot, works best. Players drag a slider across to compare.</small>
+          <label>
+            <span>Question</span>
+            <input value={tn.question ?? ''} placeholder="e.g. What’s missing from the garden now?" onChange={(e) => setTn({ question: e.target.value })} />
+          </label>
+          {answerList('Accepted answers', 'The old swing\nSwing')}
+        </>
+      );
+    }
     case 'rebus':
       return (
         <>

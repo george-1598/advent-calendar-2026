@@ -37,6 +37,8 @@ const Jigsaw = lazy(() => reloadIfStale(import('./Jigsaw')));
 const SpotDiff = lazy(() => reloadIfStale(import('./SpotDiff')));
 const Rebus = lazy(() => reloadIfStale(import('./Rebus')));
 const HigherLower = lazy(() => reloadIfStale(import('./HigherLower')));
+const Lights = lazy(() => reloadIfStale(import('./Lights')));
+const ThenNow = lazy(() => reloadIfStale(import('./ThenNow')));
 
 const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   riddle: Riddle,
@@ -69,6 +71,8 @@ const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   spotdiff: SpotDiff,
   rebus: Rebus,
   higherlower: HigherLower,
+  lights: Lights,
+  thennow: ThenNow,
   chain: Chain,
 };
 

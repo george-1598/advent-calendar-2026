@@ -1907,3 +1907,35 @@ span.feed-photo { height: 140px; }
 .admin-hl-item input { min-width: 0; }
 .admin-hl-emoji { text-align: center; }
 .admin-hl-photo { grid-column: 2 / -1; }
+
+/* ---------- Light up the tree ---------- */
+.lights { justify-items: center; min-width: 0; }
+.lights-svg { display: block; width: 100%; max-width: 400px; height: auto; user-select: none; touch-action: manipulation; }
+.lights-sky { fill: #142238; }
+.lights-svg.is-done .lights-sky { fill: #1b2d4a; transition: fill 0.6s; }
+.lights-wire { fill: none; stroke: #0d2416; stroke-width: 1.6; }
+.lights-bulb { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lights-svg.is-done .lights-bulb { cursor: default; }
+.lights-halo { mix-blend-mode: screen; animation: lights-twinkle 2.4s ease-in-out infinite; }
+.lights-bulb:nth-child(3n) .lights-halo { animation-delay: -0.8s; }
+.lights-bulb:nth-child(3n + 1) .lights-halo { animation-delay: -1.6s; }
+@keyframes lights-twinkle { 50% { opacity: 0.55; } }
+.lights-star { fill: #4a4630; stroke: #2a2818; stroke-width: 1.2; transition: fill 0.4s; }
+.lights-star.is-lit { fill: #ffd84d; stroke: #fff2b0; filter: drop-shadow(0 0 8px #ffd84d) drop-shadow(0 0 18px rgba(255, 216, 77, 0.7)); }
+.lights-moves { align-self: center; font-size: 13px; color: #8a847c; }
+
+/* ---------- Then and now ---------- */
+.thennow { justify-items: center; min-width: 0; }
+.thennow-frame { position: relative; width: 100%; max-width: 460px; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; cursor: ew-resize; touch-action: none; user-select: none; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2); background: #ddd; }
+.thennow-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.thennow-img.is-old { filter: sepia(0.25) contrast(0.95); }
+.thennow-then { position: absolute; inset: 0; }
+.thennow-tag { position: absolute; top: 10px; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; pointer-events: none; }
+.thennow-tag.is-then { left: 10px; }
+.thennow-tag.is-now { right: 10px; }
+.thennow-handle { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.thennow-knob { position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #2d2a26; font-weight: 700; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+.thennow-knob.is-hint { animation: thennow-nudge 1.6s ease-in-out infinite; }
+@keyframes thennow-nudge { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.thennow-question { margin: 0; font-weight: 600; text-align: center; }
+.admin-thennow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
