@@ -13,7 +13,10 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { DOORS_DONE, GAME_KINDS, MEMORY_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { DOORS_DONE, GAME_KINDS, JIGSAW_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
+import { useImageUrl } from '../games/QuestImage';
+import { usePhotoSize } from '../games/photoSize';
 import { DOORS, DoorDrawing, PALETTE, encodeColors } from '../games/doorArt';
 import { RetroCar, plateParts } from '../games/Plate';
 import { plain, toMorse } from '../games/morseCode';
@@ -120,6 +123,16 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers[0] === UNWRAP_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'postcard':
       return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'frost':
+      if (!content.image) return 'Upload a photo.';
+      return answers.length ? null : 'Add at least one accepted answer.';
+    case 'jigsaw':
+      if (!content.image) return 'Upload a photo.';
+      return answers[0] === JIGSAW_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'spotdiff':
+      if (!content.image) return 'Upload a photo.';
+      if (!(content.spots ?? []).length) return 'Tap the photo to add at least one difference.';
+      return answers[0] === SPOTDIFF_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'plate':
       if (!plateParts(content.plate?.text ?? '').length) return 'Type the number plate.';
       return answers.length ? null : 'Add at least one accepted answer.';
@@ -380,6 +393,52 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
         <>
           {prompt('Intro (optional)', 'e.g. How well do you really know me? 😏', 2)}
           <TruthsFields content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'frost':
+      return (
+        <>
+          {prompt('Question', 'e.g. Who’s waiting behind the frosty window? ❄️', 2)}
+          <ImagePicker day={day} value={content.image} onChange={(image) => setContent({ image })} />
+          <label>
+            <span>Frost comes back</span>
+            <select value={content.frost?.speed ?? 2} onChange={(e) => setContent({ frost: { speed: Number(e.target.value) } })}>
+              <option value={1}>Slowly (easy)</option>
+              <option value={2}>Medium</option>
+              <option value={3}>Quickly (hard)</option>
+            </select>
+            <small>Players rub the frost off with a finger; it slowly freezes over again while they think.</small>
+          </label>
+          {answerList('Accepted answers', 'e.g. Grandma\nGranny')}
+        </>
+      );
+    case 'jigsaw':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Put our favourite photo back together 🧩', 2)}
+          <ImagePicker day={day} value={content.image} onChange={(image) => onChange({ ...content, image }, [JIGSAW_DONE])} />
+          <label>
+            <span>Pieces</span>
+            <select value={content.jigsaw?.size ?? 3} onChange={(e) => onChange({ ...content, jigsaw: { ...content.jigsaw, size: Number(e.target.value) } }, [JIGSAW_DONE])}>
+              <option value={3}>9 pieces (3 × 3)</option>
+              <option value={4}>16 pieces (4 × 4)</option>
+              <option value={5}>25 pieces (5 × 5)</option>
+            </select>
+          </label>
+          <label className="admin-check">
+            <input type="checkbox" checked={content.jigsaw?.guide !== false} onChange={(e) => onChange({ ...content, jigsaw: { ...content.jigsaw, guide: e.target.checked } }, [JIGSAW_DONE])} />
+            <span>Show a faint picture on the board as a guide</span>
+          </label>
+          <FixedAnswer answers={answers} value={JIGSAW_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    case 'spotdiff':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Something’s not right in the second photo… 🔍', 2)}
+          <ImagePicker day={day} value={content.image} preview={false} onChange={(image) => onChange({ ...content, image, spots: [] }, [SPOTDIFF_DONE])} />
+          {content.image && <SpotDiffFields content={content} onChange={onChange} />}
+          <FixedAnswer answers={answers} value={SPOTDIFF_DONE} content={content} onChange={onChange} />
         </>
       );
     case 'plate': {
@@ -1480,6 +1539,60 @@ function WreathFields({ content, answers, onChange }: { content: GameContent; an
         <input value={cfg.message ?? ''} maxLength={42} placeholder="e.g. Merry Christmas from Viscri" onChange={(e) => set({ message: e.target.value })} />
         <small>Burnt into the sign in the middle once every decoration is on the wreath.</small>
       </label>
+    </>
+  );
+}
+
+/** Stores a game's fixed answer as soon as its type is picked (games solved by finishing them). */
+function FixedAnswer({ answers, value, content, onChange }: { answers: string[]; value: string; content: GameContent; onChange: Props['onChange'] }) {
+  useEffect(() => {
+    if (answers[0] !== value) onChange(content, [value]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+
+function SpotDiffFields({ content, onChange }: { content: GameContent; onChange: Props['onChange'] }) {
+  const url = useImageUrl(content.image);
+  const size = usePhotoSize(url);
+  const spots = content.spots ?? [];
+  const set = (next: DiffSpot[]) => onChange({ ...content, spots: next }, [SPOTDIFF_DONE]);
+  if (!url || !size) return <p className="admin-muted">Loading the photo…</p>;
+  const ratio = size.h / size.w;
+  const add = (x: number, y: number) => {
+    if (spots.length >= 10) return;
+    // New spots take turns between colour, disappear, mirror and grow.
+    const cycle: DiffSpot['effect'][] = ['color', 'gone', 'flip', 'bigger'];
+    set([...spots, { x, y, r: 0.07, effect: cycle[spots.length % cycle.length] }]);
+  };
+  return (
+    <>
+      <small>Tap the photo to mark each difference (up to 10). The second photo shows what players will see.</small>
+      <div className="admin-spotdiff">
+        <DiffPhoto url={url} ratio={ratio} spots={spots} altered={false} onTap={add} className="admin-spotdiff-photo is-editing">
+          {spots.map((s, i) => (
+            <g key={i}>
+              <circle cx={s.x * 1000} cy={s.y * 1000 * ratio} r={s.r * 1000} className="admin-spot" />
+              <text x={s.x * 1000} y={s.y * 1000 * ratio + 14} textAnchor="middle" className="admin-spot-num">{i + 1}</text>
+            </g>
+          ))}
+        </DiffPhoto>
+        <DiffPhoto url={url} ratio={ratio} spots={spots} altered className="admin-spotdiff-photo" />
+      </div>
+      {spots.map((s, i) => (
+        <div key={i} className="admin-spot-row">
+          <strong>{i + 1}</strong>
+          <select value={s.effect} onChange={(e) => set(spots.map((x, k) => (k === i ? { ...x, effect: e.target.value as DiffSpot['effect'] } : x)))}>
+            {DIFF_EFFECTS.map((d) => (
+              <option key={d.id} value={d.id}>{d.label}</option>
+            ))}
+          </select>
+          <input type="range" min={0.03} max={0.16} step={0.005} value={s.r} aria-label="Size" onChange={(e) => set(spots.map((x, k) => (k === i ? { ...x, r: Number(e.target.value) } : x)))} />
+          <button type="button" className="admin-link admin-link--danger" onClick={() => set(spots.filter((_, k) => k !== i))}>
+            Remove
+          </button>
+        </div>
+      ))}
     </>
   );
 }

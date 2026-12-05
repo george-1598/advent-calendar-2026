@@ -2,7 +2,8 @@ export type GameKind =
   | 'riddle' | 'wordle' | 'song' | 'map' | 'quiz' | 'timeline' | 'anagram' | 'treasure'
   | 'morse' | 'zoom' | 'memory' | 'emoji' | 'hangman' | 'cipher' | 'hotcold'
   | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
-  | 'paintdoor' | 'doormemory' | 'wreath' | 'plate';
+  | 'paintdoor' | 'doormemory' | 'wreath' | 'plate'
+  | 'frost' | 'jigsaw' | 'spotdiff';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -30,6 +31,9 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'doormemory', label: 'Door memory (open the doors in order)' },
   { id: 'wreath', label: 'Decorate the wreath' },
   { id: 'plate', label: 'Number plate riddle (what does the plate mean?)' },
+  { id: 'frost', label: 'Breath on the window (rub off the frost, guess the photo)' },
+  { id: 'jigsaw', label: 'Jigsaw (put your photo back together)' },
+  { id: 'spotdiff', label: 'Spot the difference (in your photo)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -42,6 +46,8 @@ export const STAMPS_DONE = 'postcard stamped';
 /** Answers stored for door memory and the wreath (finishing the game is the solution). */
 export const DOORS_DONE = 'doors remembered';
 export const WREATH_DONE = 'wreath decorated';
+export const JIGSAW_DONE = 'jigsaw complete';
+export const SPOTDIFF_DONE = 'differences found';
 
 export interface GameContent {
   prompt?: string;
@@ -96,6 +102,12 @@ export interface GameContent {
   wreath?: { bows?: number; cones?: number; oranges?: number; mistletoe?: number; message?: string };
   /** plate: the plate text (parts split at spaces), a clue per part, retro look, clues unlocked by wrong guesses */
   plate?: { text?: string; clues?: string[]; retro?: boolean; earnClues?: boolean };
+  /** frost: how fast the window freezes over again (1 slow – 3 fast); the photo is `image` */
+  frost?: { speed?: number };
+  /** jigsaw: pieces per side (3–5), show a faint guide picture; the photo is `image` */
+  jigsaw?: { size?: number; guide?: boolean };
+  /** spotdiff: the differences marked on `image` */
+  spots?: import('./SpotDiff').DiffSpot[];
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }
