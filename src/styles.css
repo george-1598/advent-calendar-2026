@@ -1726,3 +1726,76 @@ span.feed-photo { height: 140px; }
 @keyframes postcard-ink { from { opacity: 0; } to { opacity: 0.9; } }
 @keyframes postcard-postmark { from { opacity: 0; transform: scale(1.6); } }
 @keyframes postcard-done { 50% { transform: scale(1.025) rotate(-0.6deg); } }
+
+/* ---------- Door art (Paint the door, Door memory) ---------- */
+.door-lines { fill: none; stroke: #2d2a26; stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
+.door-lines .door-glass { fill: #3a3f4a; }
+.door-lines .door-handle { stroke: #b8892f; stroke-width: 1.8; }
+.door-lines .door-number { fill: #1f3d7a; stroke: #fff; stroke-width: 0.6; }
+.door-lines .door-sign { fill: #d8cfba; }
+.door-lines .door-plank { stroke-width: 0.6; opacity: 0.7; }
+.door-region path { transition: fill 0.2s; }
+.door-region.is-paintable { cursor: pointer; }
+.door-region.is-paintable:hover path { filter: brightness(0.94); }
+
+/* Paint the door */
+.paint { justify-items: center; min-width: 0; }
+.paint-look { display: grid; gap: 10px; justify-items: center; width: 100%; }
+.paint-reference { width: min(220px, 70%); }
+.paint-photo { width: 100%; border-radius: 12px; display: block; }
+.paint-timer { width: min(220px, 70%); height: 6px; border-radius: 999px; background: #ece5d9; overflow: hidden; }
+.paint-timer span { display: block; height: 100%; background: var(--day); transition: width 0.1s linear; }
+.paint-board { width: min(260px, 80%); }
+.paint-board.has-reference { width: 100%; display: grid; grid-template-columns: 1fr 2fr; gap: 12px; align-items: end; }
+.paint-board.has-reference .paint-reference { width: 100%; opacity: 0.95; }
+.paint-svg { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 4px 14px rgba(40, 30, 20, 0.15); background: #fffdf8; }
+.paint-svg.is-done { animation: postcard-done 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.paint-palette { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 320px; }
+.paint-swatch { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, 0.15); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12); transition: transform 0.15s; }
+.paint-swatch.is-on { transform: scale(1.18); border: 3px solid #2d2a26; }
+.paint-brush-name { margin: -4px 0 0; font-size: 13px; font-weight: 600; color: #6a645c; }
+
+/* Door memory */
+.doors { justify-items: center; min-width: 0; }
+.doors-street { display: grid; gap: 8px; width: 100%; max-width: 460px; padding: 10px; border-radius: 14px; background: #d9d2c4; }
+.doors-street--4 { grid-template-columns: repeat(4, 1fr); }
+.doors-street--6 { grid-template-columns: repeat(3, 1fr); }
+.doors-door { padding: 0; border-radius: 6px; overflow: hidden; transition: transform 0.15s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.doors-door svg { display: block; width: 100%; height: auto; }
+.doors-door:not(:disabled):active { transform: scale(0.96); }
+.doors-door:disabled { cursor: default; }
+.doors-light { fill: #ffd98a; opacity: 0; transition: opacity 0.15s; }
+.doors-leaf { opacity: 0; transform-box: fill-box; transform-origin: left center; transition: transform 0.18s ease-out, opacity 0.18s; }
+.doors-door.is-open .doors-light { opacity: 1; }
+.doors-door.is-open .doors-leaf { opacity: 1; transform: scaleX(0.16); }
+.doors-door.is-open { box-shadow: 0 0 0 3px #ffd98a, 0 0 18px rgba(255, 200, 90, 0.7); }
+
+/* Decorate the wreath */
+.wreath { justify-items: center; min-width: 0; }
+.wreath-svg { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 14px; touch-action: none; user-select: none; box-shadow: 0 4px 14px rgba(60, 40, 20, 0.2); }
+.wreath-svg.is-aiming { cursor: crosshair; }
+.wreath-item { cursor: grab; transition: opacity 0.15s; filter: drop-shadow(0 2px 1.5px rgba(0, 0, 0, 0.35)); }
+.wreath-item.is-lifted { opacity: 0.3; }
+.wreath-svg.is-done .wreath-item { cursor: default; }
+.wreath-basket { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.wreath-pick {
+  position: relative; width: 62px; height: 62px; padding: 8px; border-radius: 14px; touch-action: none;
+  background: #f1e6d2; border: 2px solid #e2d3b8; cursor: grab; -webkit-tap-highlight-color: transparent;
+}
+.wreath-pick svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wreath-pick small { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; border-radius: 999px; background: #2d2a26; color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.wreath-pick.is-on { border-color: var(--day); box-shadow: 0 0 0 3px color-mix(in srgb, var(--day), transparent 70%); }
+.wreath-pick:disabled { opacity: 0.35; cursor: default; }
+.wreath-ghost { position: fixed; z-index: 100; width: 52px; height: 52px; margin: -26px 0 0 -26px; pointer-events: none; overflow: visible; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.35)); }
+.wreath-sign-text { font-family: 'Caveat', cursive; font-size: 15px; font-weight: 700; fill: #4a2c14; animation: postcard-ink 0.6s ease-out both; }
+.wreath-sparkle { fill: #fff6d0; opacity: 0; transform-box: fill-box; transform-origin: center; animation: wreath-sparkle 1.6s ease-in-out infinite; }
+@keyframes wreath-sparkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; } }
+
+/* Admin fields for these games */
+.admin-paint { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: start; }
+.admin-paint-preview { width: 100%; height: auto; border-radius: 8px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.admin-paint-parts { display: grid; gap: 6px; }
+.admin-paint-parts label { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; }
+.admin-wreath-counts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
+.admin-field { display: grid; gap: 6px; }
+.doors-defs { position: absolute; width: 0; height: 0; }

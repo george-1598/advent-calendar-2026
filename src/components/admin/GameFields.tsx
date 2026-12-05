@@ -13,7 +13,8 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { GAME_KINDS, MEMORY_DONE, STAMPS_DONE, UNWRAP_DONE } from '../games/types';
+import { DOORS_DONE, GAME_KINDS, MEMORY_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { DOORS, DoorDrawing, PALETTE, encodeColors } from '../games/doorArt';
 import { plain, toMorse } from '../games/morseCode';
 
 interface Props {
@@ -118,6 +119,18 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers[0] === UNWRAP_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'postcard':
       return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'doormemory':
+      return answers[0] === DOORS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'wreath': {
+      const w = content.wreath ?? {};
+      if ((w.bows ?? 5) + (w.cones ?? 3) + (w.oranges ?? 2) + (w.mistletoe ?? 3) < 1) return 'Add at least one decoration.';
+      return answers[0] === WREATH_DONE ? null : 'Change any setting to finish setting up the game.';
+    }
+    case 'paintdoor': {
+      const design = DOORS[content.paint?.design ?? 0] ?? DOORS[0];
+      const colors = { ...design.example, ...(content.paint?.colors ?? {}) };
+      return answers[0] === encodeColors(design, colors) ? null : 'Change any setting to finish setting up the game.';
+    }
     case 'memory':
       return (content.images ?? []).length >= 3 ? null : 'Upload at least 3 photos (each becomes a pair).';
     case 'emoji':
@@ -363,6 +376,27 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
         <>
           {prompt('Intro (optional)', 'e.g. How well do you really know me? 😏', 2)}
           <TruthsFields content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'paintdoor':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Remember our blue door? Paint it from memory! 🎨', 2)}
+          <PaintDoorFields day={day} content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'doormemory':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Knock on the doors in the right order 🚪', 2)}
+          <DoorMemoryFields content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'wreath':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Help me finish the wreath for the door 🎄', 2)}
+          <WreathFields content={content} answers={answers} onChange={onChange} />
         </>
       );
     case 'postcard':
@@ -1273,6 +1307,129 @@ function PostcardFields({ content, answers, onChange }: { content: GameContent; 
         <span>Written on the postcard (optional)</span>
         <input value={card.message ?? ''} maxLength={50} placeholder="e.g. Wish you were here! ❤️" onChange={(e) => set({ message: e.target.value })} />
         <small>Appears in handwriting on the address lines once the card is done.</small>
+      </label>
+    </>
+  );
+}
+
+function PaintDoorFields({ day, content, answers, onChange }: { day: number; content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const cfg = content.paint ?? {};
+  const design = DOORS[cfg.design ?? 0] ?? DOORS[0];
+  const colors = { ...design.example, ...(cfg.colors ?? {}) };
+  // The answer is the door's colours: kept in step with every change.
+  const commit = (next: NonNullable<GameContent['paint']>) => {
+    const d = DOORS[next.design ?? 0] ?? DOORS[0];
+    onChange({ ...content, paint: next }, [encodeColors(d, { ...d.example, ...(next.colors ?? {}) })]);
+  };
+  useEffect(() => {
+    const expected = encodeColors(design, colors);
+    if (answers[0] !== expected) onChange(content, [expected]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <label>
+        <span>Door</span>
+        <select value={cfg.design ?? 0} onChange={(e) => commit({ ...cfg, design: Number(e.target.value), colors: {} })}>
+          {DOORS.map((d, i) => (
+            <option key={d.name} value={i}>{d.name}</option>
+          ))}
+        </select>
+      </label>
+      <div className="admin-paint">
+        <svg viewBox="0 0 100 130" className="admin-paint-preview" aria-label="The door players must paint">
+          <DoorDrawing design={design} colors={colors} />
+        </svg>
+        <div className="admin-paint-parts">
+          {design.regions.map((r) => (
+            <label key={r.id}>
+              <span>{r.label}</span>
+              <select value={colors[r.id]} onChange={(e) => commit({ ...cfg, colors: { ...colors, [r.id]: e.target.value } })}>
+                {PALETTE.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+      </div>
+      <label>
+        <span>Time to look</span>
+        <select value={cfg.show ?? 5} onChange={(e) => commit({ ...cfg, show: Number(e.target.value) })}>
+          <option value={0}>Always visible (easiest)</option>
+          <option value={10}>10 seconds</option>
+          <option value={5}>5 seconds</option>
+          <option value={3}>3 seconds (hard)</option>
+        </select>
+        <small>Players see the painted door for this long, then paint it from memory. After a wrong try they get one more look.</small>
+      </label>
+      <div className="admin-field">
+        <span>Photo to match (optional)</span>
+        <ImagePicker day={day} value={cfg.photo} onChange={(photo) => commit({ ...cfg, photo })} />
+        <small>Show your own photo of the real door instead of the painted drawing. Pick the colours above to match it.</small>
+      </div>
+    </>
+  );
+}
+
+function DoorMemoryFields({ content, answers, onChange }: { content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const cfg = content.doors ?? {};
+  const set = (patch: Partial<NonNullable<GameContent['doors']>>) => onChange({ ...content, doors: { ...cfg, ...patch } }, [DOORS_DONE]);
+  useEffect(() => {
+    if (answers[0] !== DOORS_DONE) onChange(content, [DOORS_DONE]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <label>
+        <span>Doors on the street</span>
+        <select value={cfg.count === 6 ? 6 : 4} onChange={(e) => set({ count: Number(e.target.value) })}>
+          <option value={4}>4 doors</option>
+          <option value={6}>6 doors (harder)</option>
+        </select>
+      </label>
+      <label>
+        <span>Rounds to win</span>
+        <input type="number" min={2} max={8} value={cfg.rounds ?? 5} onChange={(e) => set({ rounds: Math.max(2, Math.min(8, Number(e.target.value) || 5)) })} />
+        <small>Round 1 opens 2 doors, and each round adds one more. 5 rounds ends with 6 doors in a row.</small>
+      </label>
+      <label>
+        <span>Speed</span>
+        <select value={cfg.speed ?? 2} onChange={(e) => set({ speed: Number(e.target.value) })}>
+          <option value={1}>Slow</option>
+          <option value={2}>Medium</option>
+          <option value={3}>Fast</option>
+        </select>
+      </label>
+    </>
+  );
+}
+
+function WreathFields({ content, answers, onChange }: { content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const cfg = content.wreath ?? {};
+  const set = (patch: Partial<NonNullable<GameContent['wreath']>>) => onChange({ ...content, wreath: { ...cfg, ...patch } }, [WREATH_DONE]);
+  useEffect(() => {
+    if (answers[0] !== WREATH_DONE) onChange(content, [WREATH_DONE]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const count = (key: 'bows' | 'cones' | 'oranges' | 'mistletoe', label: string, fallback: number) => (
+    <label>
+      <span>{label}</span>
+      <input type="number" min={0} max={10} value={cfg[key] ?? fallback} onChange={(e) => set({ [key]: Math.max(0, Math.min(10, Number(e.target.value) || 0)) })} />
+    </label>
+  );
+  return (
+    <>
+      <div className="admin-wreath-counts">
+        {count('bows', 'Red bows', 5)}
+        {count('cones', 'Pine cones', 3)}
+        {count('oranges', 'Orange slices', 2)}
+        {count('mistletoe', 'Mistletoe', 3)}
+      </div>
+      <label>
+        <span>Message on the wooden sign</span>
+        <input value={cfg.message ?? ''} maxLength={42} placeholder="e.g. Merry Christmas from Viscri" onChange={(e) => set({ message: e.target.value })} />
+        <small>Burnt into the sign in the middle once every decoration is on the wreath.</small>
       </label>
     </>
   );

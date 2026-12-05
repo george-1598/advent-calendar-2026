@@ -28,6 +28,9 @@ const Einstein = lazy(() => reloadIfStale(import('./Einstein')));
 const Wavelength = lazy(() => reloadIfStale(import('./Wavelength')));
 const Unwrap = lazy(() => reloadIfStale(import('./Unwrap')));
 const Postcard = lazy(() => reloadIfStale(import('./Postcard')));
+const PaintDoor = lazy(() => reloadIfStale(import('./PaintDoor')));
+const DoorMemory = lazy(() => reloadIfStale(import('./DoorMemory')));
+const Wreath = lazy(() => reloadIfStale(import('./Wreath')));
 
 const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   riddle: Riddle,
@@ -51,6 +54,9 @@ const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   wavelength: Wavelength,
   unwrap: Unwrap,
   postcard: Postcard,
+  paintdoor: PaintDoor,
+  doormemory: DoorMemory,
+  wreath: Wreath,
   chain: Chain,
 };
 

@@ -1,7 +1,8 @@
 export type GameKind =
   | 'riddle' | 'wordle' | 'song' | 'map' | 'quiz' | 'timeline' | 'anagram' | 'treasure'
   | 'morse' | 'zoom' | 'memory' | 'emoji' | 'hangman' | 'cipher' | 'hotcold'
-  | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard';
+  | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
+  | 'paintdoor' | 'doormemory' | 'wreath';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -25,6 +26,9 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'wavelength', label: 'Wavelength (set the needle on a scale)' },
   { id: 'unwrap', label: 'Unwrap the chocolate (tear off the foil in time)' },
   { id: 'postcard', label: 'Stamp the postcard (don’t touch the lines)' },
+  { id: 'paintdoor', label: 'Paint the door (colour it from memory)' },
+  { id: 'doormemory', label: 'Door memory (open the doors in order)' },
+  { id: 'wreath', label: 'Decorate the wreath' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -34,6 +38,9 @@ export const MEMORY_DONE = 'memory complete';
 export const UNWRAP_DONE = 'chocolate unwrapped';
 /** Answer stored for stamp the postcard (placing every stamp is the solution). */
 export const STAMPS_DONE = 'postcard stamped';
+/** Answers stored for door memory and the wreath (finishing the game is the solution). */
+export const DOORS_DONE = 'doors remembered';
+export const WREATH_DONE = 'wreath decorated';
 
 export interface GameContent {
   prompt?: string;
@@ -80,6 +87,12 @@ export interface GameContent {
   foil?: { taps?: number; speed?: number; difficulty?: number; message?: string };
   /** postcard: stamps to place (2–5), speed (1 slow – 3 fast), difficulty (1 very easy – 4 hard), message written on it */
   postcard?: { stamps?: number; speed?: number; difficulty?: number; message?: string };
+  /** paintdoor: which door, its colours per part, seconds to look (0 = always visible), an optional photo to match */
+  paint?: { design?: number; colors?: Record<string, string>; show?: number; photo?: string };
+  /** doormemory: doors on the street (4 or 6), rounds to win (2–8), speed (1 slow – 3 fast) */
+  doors?: { count?: number; rounds?: number; speed?: number };
+  /** wreath: how many of each decoration, and the message on the sign */
+  wreath?: { bows?: number; cones?: number; oranges?: number; mistletoe?: number; message?: string };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }
