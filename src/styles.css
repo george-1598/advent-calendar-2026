@@ -1695,3 +1695,34 @@ span.feed-photo { height: 140px; }
 .admin-reset-day select { padding: 7px 10px; border-radius: 10px; border: 1.5px solid #e2d9ca; background: #fff; font: inherit; font-size: 14px; max-width: 100%; }
 .admin-reset-day .admin-link { justify-self: auto; }
 .admin-reset-day p { flex-basis: 100%; margin: 0; }
+
+/* ---------- Stamp the postcard ---------- */
+.postcard { justify-items: center; min-width: 0; }
+.postcard-stage {
+  box-sizing: border-box; width: 100%; max-width: 520px; min-width: 0; justify-self: center; padding: 10px;
+  border-radius: 16px; background: #c9d8ea;
+  touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer;
+}
+.postcard-stage:disabled { cursor: default; }
+.postcard-svg { display: block; width: 100%; height: auto; overflow: visible; color: #2d2a26; --paper: #fdfbf6; }
+.postcard-paper { fill: var(--paper); filter: drop-shadow(0 3px 6px rgba(30, 40, 60, 0.25)); }
+.postcard-print line, .postcard-print rect { stroke: #9a958c; stroke-width: 1.1; }
+.postcard-caption { font-size: 7px; letter-spacing: 0.18em; fill: #a7a297; font-family: var(--font); }
+.postcard-imprint { fill: none; stroke: #2d2a26; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; animation: postcard-ink 0.35s ease-out both; }
+.postcard-imprint.is-bad { stroke: #b3261e; color: #b3261e; }
+.postcard-block { transform-box: fill-box; transform-origin: center; transition: transform 0.15s ease-in; }
+.postcard-block.is-pressing { transform: scale(0.93); }
+.postcard-shadow { transition: opacity 0.15s, transform 0.15s; transform-box: fill-box; transform-origin: center; }
+.postcard-shadow.is-pressing { opacity: 0.2; transform: translate(-4px, -6px) scale(0.95); }
+.postcard-block-edge { fill: none; stroke: rgba(70, 38, 10, 0.55); stroke-width: 1.2; }
+.postcard-carving { fill: none; stroke: rgba(70, 38, 10, 0.4); stroke-width: 1.6; color: rgba(70, 38, 10, 0.35); --paper: transparent; }
+.postcard-writing { font-family: 'Caveat', cursive; font-size: 15px; fill: #24356b; animation: postcard-ink 0.6s 0.2s ease-out both; }
+.postcard-postmark { fill: none; stroke: #24356b; stroke-width: 1.2; opacity: 0.75; animation: postcard-postmark 0.4s 0.1s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.postcard-postmark text { fill: #24356b; stroke: none; font-size: 6px; font-weight: 700; letter-spacing: 0.08em; font-family: var(--font); }
+.postcard-stage.is-done .postcard-svg { animation: postcard-done 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.postcard-count { display: flex; gap: 8px; justify-content: center; }
+.postcard-count span { width: 14px; height: 16px; border-radius: 2px; border: 1.5px dashed #b9b2a6; transition: all 0.2s; }
+.postcard-count span.is-done { border: 1.5px solid #2d2a26; background: repeating-linear-gradient(45deg, #fff 0 2px, #e9e4da 2px 4px); }
+@keyframes postcard-ink { from { opacity: 0; } to { opacity: 0.9; } }
+@keyframes postcard-postmark { from { opacity: 0; transform: scale(1.6); } }
+@keyframes postcard-done { 50% { transform: scale(1.025) rotate(-0.6deg); } }

@@ -27,6 +27,7 @@ const Suspects = lazy(() => reloadIfStale(import('./Suspects')));
 const Einstein = lazy(() => reloadIfStale(import('./Einstein')));
 const Wavelength = lazy(() => reloadIfStale(import('./Wavelength')));
 const Unwrap = lazy(() => reloadIfStale(import('./Unwrap')));
+const Postcard = lazy(() => reloadIfStale(import('./Postcard')));
 
 const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   riddle: Riddle,
@@ -49,6 +50,7 @@ const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   einstein: Einstein,
   wavelength: Wavelength,
   unwrap: Unwrap,
+  postcard: Postcard,
   chain: Chain,
 };
 

@@ -1,7 +1,7 @@
 export type GameKind =
   | 'riddle' | 'wordle' | 'song' | 'map' | 'quiz' | 'timeline' | 'anagram' | 'treasure'
   | 'morse' | 'zoom' | 'memory' | 'emoji' | 'hangman' | 'cipher' | 'hotcold'
-  | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap';
+  | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -24,6 +24,7 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'einstein', label: 'Einstein puzzle (logic grid mystery)' },
   { id: 'wavelength', label: 'Wavelength (set the needle on a scale)' },
   { id: 'unwrap', label: 'Unwrap the chocolate (tear off the foil in time)' },
+  { id: 'postcard', label: 'Stamp the postcard (don’t touch the lines)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -31,6 +32,8 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
 export const MEMORY_DONE = 'memory complete';
 /** Answer stored for unwrap the chocolate (getting all the foil off is the solution). */
 export const UNWRAP_DONE = 'chocolate unwrapped';
+/** Answer stored for stamp the postcard (placing every stamp is the solution). */
+export const STAMPS_DONE = 'postcard stamped';
 
 export interface GameContent {
   prompt?: string;
@@ -75,6 +78,8 @@ export interface GameContent {
   spectrum?: { left: string; right: string; clue: string };
   /** unwrap: taps allowed (3–12), tearer speed (1 slow – 3 fast), difficulty (1 very easy – 4 hard), text on the chocolate */
   foil?: { taps?: number; speed?: number; difficulty?: number; message?: string };
+  /** postcard: stamps to place (2–5), speed (1 slow – 3 fast), difficulty (1 very easy – 4 hard), message written on it */
+  postcard?: { stamps?: number; speed?: number; difficulty?: number; message?: string };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }

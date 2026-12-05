@@ -13,7 +13,7 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { GAME_KINDS, MEMORY_DONE, UNWRAP_DONE } from '../games/types';
+import { GAME_KINDS, MEMORY_DONE, STAMPS_DONE, UNWRAP_DONE } from '../games/types';
 import { plain, toMorse } from '../games/morseCode';
 
 interface Props {
@@ -116,6 +116,8 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers.length ? null : 'Add at least one accepted answer.';
     case 'unwrap':
       return answers[0] === UNWRAP_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'postcard':
+      return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'memory':
       return (content.images ?? []).length >= 3 ? null : 'Upload at least 3 photos (each becomes a pair).';
     case 'emoji':
@@ -361,6 +363,13 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
         <>
           {prompt('Intro (optional)', 'e.g. How well do you really know me? 😏', 2)}
           <TruthsFields content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'postcard':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Send a postcard from Viscri! 🏡', 2)}
+          <PostcardFields content={content} answers={answers} onChange={onChange} />
         </>
       );
     case 'unwrap':
@@ -1222,6 +1231,48 @@ function UnwrapFields({ content, answers, onChange }: { content: GameContent; an
         <span>Written on the chocolate (optional)</span>
         <input value={foil.message ?? ''} maxLength={24} placeholder="e.g. Love you! ❤️" onChange={(e) => set({ message: e.target.value })} />
         <small>Shows up as the foil comes off.</small>
+      </label>
+    </>
+  );
+}
+
+function PostcardFields({ content, answers, onChange }: { content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const card = content.postcard ?? {};
+  const set = (patch: Partial<NonNullable<GameContent['postcard']>>) => onChange({ ...content, postcard: { ...card, ...patch } }, [STAMPS_DONE]);
+  // The answer is fixed (stamping the whole card solves it): store it as soon as this type is picked.
+  useEffect(() => {
+    if (answers[0] !== STAMPS_DONE) onChange(content, [STAMPS_DONE]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <label>
+        <span>Difficulty</span>
+        <select value={card.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+          <option value={1}>Very easy: small stamps, grazing a line is fine</option>
+          <option value={2}>Easy</option>
+          <option value={3}>Medium</option>
+          <option value={4}>Hard: big stamps, nothing may touch</option>
+        </select>
+        <small>How big the stamp is and how forgiving the game is when it just grazes a line.</small>
+      </label>
+      <label>
+        <span>Stamps to place</span>
+        <input type="number" min={2} max={5} value={card.stamps ?? 3} onChange={(e) => set({ stamps: Math.max(2, Math.min(5, Number(e.target.value) || 3)) })} />
+        <small>2–5. On Hard, 3 or fewer is kinder: the card fills up fast.</small>
+      </label>
+      <label>
+        <span>Speed</span>
+        <select value={card.speed ?? 2} onChange={(e) => set({ speed: Number(e.target.value) })}>
+          <option value={1}>Slow</option>
+          <option value={2}>Medium</option>
+          <option value={3}>Fast</option>
+        </select>
+      </label>
+      <label>
+        <span>Written on the postcard (optional)</span>
+        <input value={card.message ?? ''} maxLength={50} placeholder="e.g. Wish you were here! ❤️" onChange={(e) => set({ message: e.target.value })} />
+        <small>Appears in handwriting on the address lines once the card is done.</small>
       </label>
     </>
   );
