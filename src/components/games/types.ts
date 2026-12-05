@@ -3,7 +3,7 @@ export type GameKind =
   | 'morse' | 'zoom' | 'memory' | 'emoji' | 'hangman' | 'cipher' | 'hotcold'
   | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
   | 'paintdoor' | 'doormemory' | 'wreath' | 'plate'
-  | 'frost' | 'jigsaw' | 'spotdiff';
+  | 'frost' | 'jigsaw' | 'spotdiff' | 'rebus' | 'higherlower';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -34,6 +34,8 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'frost', label: 'Breath on the window (rub off the frost, guess the photo)' },
   { id: 'jigsaw', label: 'Jigsaw (put your photo back together)' },
   { id: 'spotdiff', label: 'Spot the difference (in your photo)' },
+  { id: 'rebus', label: 'Rebus (pictures + letters = a word)' },
+  { id: 'higherlower', label: 'Higher or lower (guess the next number)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -48,6 +50,7 @@ export const DOORS_DONE = 'doors remembered';
 export const WREATH_DONE = 'wreath decorated';
 export const JIGSAW_DONE = 'jigsaw complete';
 export const SPOTDIFF_DONE = 'differences found';
+export const HL_DONE = 'higher or lower complete';
 
 export interface GameContent {
   prompt?: string;
@@ -108,6 +111,10 @@ export interface GameContent {
   jigsaw?: { size?: number; guide?: boolean };
   /** spotdiff: the differences marked on `image` */
   spots?: import('./SpotDiff').DiffSpot[];
+  /** rebus: one rebus per line, e.g. "🐝 + LIEVE" (extra clues go in emojiHints) */
+  rebus?: string;
+  /** higherlower: the cards, the question, the button words, and whether to shuffle */
+  hl?: { items?: import('./HigherLower').HLItem[]; question?: string; up?: string; down?: string; shuffle?: boolean };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }

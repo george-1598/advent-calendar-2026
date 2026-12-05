@@ -13,10 +13,12 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { DOORS_DONE, GAME_KINDS, JIGSAW_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { DOORS_DONE, GAME_KINDS, HL_DONE, JIGSAW_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
 import { useImageUrl } from '../games/QuestImage';
 import { usePhotoSize } from '../games/photoSize';
+import { RebusLine } from '../games/Rebus';
+import type { HLItem } from '../games/HigherLower';
 import { DOORS, DoorDrawing, PALETTE, encodeColors } from '../games/doorArt';
 import { RetroCar, plateParts } from '../games/Plate';
 import { plain, toMorse } from '../games/morseCode';
@@ -123,6 +125,14 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers[0] === UNWRAP_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'postcard':
       return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'rebus':
+      if (!content.rebus?.trim()) return 'Write the rebus.';
+      return answers.length ? null : 'Add at least one accepted answer.';
+    case 'higherlower': {
+      const items = (content.hl?.items ?? []).filter((i) => i.label?.trim() && Number.isFinite(i.value));
+      if (items.length < 3) return 'Add at least three cards, each with a name and a number.';
+      return answers[0] === HL_DONE ? null : 'Change any setting to finish setting up the game.';
+    }
     case 'frost':
       if (!content.image) return 'Upload a photo.';
       return answers.length ? null : 'Add at least one accepted answer.';
@@ -393,6 +403,36 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
         <>
           {prompt('Intro (optional)', 'e.g. How well do you really know me? 😏', 2)}
           <TruthsFields content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'rebus':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Read the pictures 🧩', 2)}
+          <label>
+            <span>Rebus (one per line)</span>
+            <textarea rows={3} value={content.rebus ?? ''} onChange={(e) => setContent({ rebus: e.target.value })} placeholder={'🐝 + LIEVE\n🎄 + -TREE + MAS'} />
+            <small>Separate pieces with spaces. Emojis are pictures, words become letter tiles, “+” and “=” are signs, and “-ABC” (minus touching the letters) means “take away these letters”.</small>
+          </label>
+          {content.rebus?.trim() && (
+            <div className="admin-rebus-preview">
+              {content.rebus.split('\n').filter((l) => l.trim()).map((l, i) => (
+                <RebusLine key={i} line={l} />
+              ))}
+            </div>
+          )}
+          <label>
+            <span>Extra clues (one per line, one unlocks every 2 wrong guesses)</span>
+            <textarea rows={2} value={(content.emojiHints ?? []).join('\n')} onChange={(e) => setContent({ emojiHints: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean) })} placeholder="It’s something we say every Christmas" />
+          </label>
+          {answerList('Accepted answers', 'Believe')}
+        </>
+      );
+    case 'higherlower':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. How well do you know our family? 📈', 2)}
+          <HigherLowerFields day={day} content={content} answers={answers} onChange={onChange} />
         </>
       );
     case 'frost':
@@ -1593,6 +1633,58 @@ function SpotDiffFields({ content, onChange }: { content: GameContent; onChange:
           </button>
         </div>
       ))}
+    </>
+  );
+}
+
+function HigherLowerFields({ day, content, answers, onChange }: { day: number; content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const cfg = content.hl ?? {};
+  const items: HLItem[] = cfg.items ?? [];
+  const set = (patch: Partial<NonNullable<GameContent['hl']>>) => onChange({ ...content, hl: { ...cfg, ...patch } }, [HL_DONE]);
+  const setItem = (i: number, patch: Partial<HLItem>) => set({ items: items.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+  useEffect(() => {
+    if (answers[0] !== HL_DONE) onChange(content, [HL_DONE]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      <label>
+        <span>Question (optional)</span>
+        <input value={cfg.question ?? ''} placeholder="e.g. Older or younger?" onChange={(e) => set({ question: e.target.value })} />
+      </label>
+      <div className="admin-hl-words">
+        <label>
+          <span>“Higher” button</span>
+          <input value={cfg.up ?? ''} placeholder="Higher" onChange={(e) => set({ up: e.target.value })} />
+        </label>
+        <label>
+          <span>“Lower” button</span>
+          <input value={cfg.down ?? ''} placeholder="Lower" onChange={(e) => set({ down: e.target.value })} />
+        </label>
+      </div>
+      <small>For example “Older” / “Younger”, “Further” / “Closer”, “More” / “Fewer”.</small>
+      {items.map((it, i) => (
+        <div key={i} className="admin-hl-item">
+          <strong>{i + 1}</strong>
+          <input className="admin-hl-emoji" value={it.emoji ?? ''} maxLength={4} placeholder="🐶" aria-label="Emoji" onChange={(e) => setItem(i, { emoji: e.target.value })} />
+          <input value={it.label} placeholder="e.g. Our dog Rex" aria-label="Name" onChange={(e) => setItem(i, { label: e.target.value })} />
+          <input type="number" value={Number.isFinite(it.value) ? it.value : ''} placeholder="7" aria-label="Number" onChange={(e) => setItem(i, { value: e.target.value === '' ? NaN : Number(e.target.value) })} />
+          <input value={it.unit ?? ''} placeholder="years" aria-label="Unit" onChange={(e) => setItem(i, { unit: e.target.value })} />
+          <button type="button" className="admin-link admin-link--danger" onClick={() => set({ items: items.filter((_, k) => k !== i) })} aria-label="Remove card">✕</button>
+          <div className="admin-hl-photo">
+            <ImagePicker day={day} value={it.image} label="Photo (optional)" onChange={(image) => setItem(i, { image })} />
+          </div>
+        </div>
+      ))}
+      {items.length < 12 && (
+        <button type="button" className="admin-link" onClick={() => set({ items: [...items, { label: '', value: NaN }] })}>
+          + Add a card
+        </button>
+      )}
+      <label className="admin-check">
+        <input type="checkbox" checked={Boolean(cfg.shuffle)} onChange={(e) => set({ shuffle: e.target.checked })} />
+        <span>Shuffle the cards each game (otherwise they come in this order)</span>
+      </label>
     </>
   );
 }
