@@ -217,6 +217,7 @@ export default function PlayersTab({ calendarId = MAIN_CALENDAR }: { calendarId?
                   </button>
                 )}
                 {calendarId === MAIN_CALENDAR && !p.is_admin && <RoleControl player={p} onChanged={load} />}
+                <ResetDay player={p} calendarId={calendarId} onDone={load} />
                 <dl className="admin-stats">
                   <div><dt>Email</dt><dd>{p.email}</dd></div>
                   <div><dt>Joined</dt><dd>{new Date(p.created_at).toLocaleDateString('en-GB')}</dd></div>
@@ -336,6 +337,45 @@ function RoleControl({ player, onChanged }: { player: Player; onChanged: () => v
           )}
         </span>
       )}
+    </div>
+  );
+}
+
+/** Clear one day for a player (progress and guesses) so they have to play it again. */
+function ResetDay({ player, calendarId, onDone }: { player: Player; calendarId: string; onDone: () => void }) {
+  const played = [...player.progress].sort((a, b) => a.day - b.day);
+  const [day, setDay] = useState<number | ''>('');
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  if (!played.length) return null;
+  const chosen = played.find((x) => x.day === day);
+  const reset = async () => {
+    if (!chosen) return;
+    const what = chosen.solved_at ? 'solved' : `${chosen.attempts} wrong ${chosen.attempts === 1 ? 'try' : 'tries'}`;
+    if (!window.confirm(`Reset December ${chosen.day} for ${player.name} (${what})?\n\nTheir progress, gift and guesses for that day are removed, and they’ll have to play it again. This can’t be undone.`)) return;
+    setBusy(true);
+    setMessage(null);
+    const { error } = await supabase.rpc('admin_reset_day', { p_user: player.id, p_day: chosen.day, p_calendar: calendarId });
+    setBusy(false);
+    if (error) return setMessage({ ok: false, text: error.message });
+    setMessage({ ok: true, text: `December ${chosen.day} reset ✓ ${player.name} will play it again.` });
+    setDay('');
+    onDone();
+  };
+  return (
+    <div className="admin-reset-day">
+      <select value={day} onChange={(e) => setDay(e.target.value ? Number(e.target.value) : '')} aria-label="Day to reset">
+        <option value="">Reset a day…</option>
+        {played.map((x) => (
+          <option key={x.day} value={x.day}>
+            December {x.day}: {x.solved_at ? 'solved' : `${x.attempts} wrong ${x.attempts === 1 ? 'try' : 'tries'}`}
+          </option>
+        ))}
+      </select>
+      <button type="button" className="admin-link admin-link--danger" onClick={reset} disabled={busy || !chosen}>
+        {busy ? 'Resetting…' : 'Reset day'}
+      </button>
+      {message && <p className={message.ok ? 'form-info' : 'form-error'}>{message.text}</p>}
     </div>
   );
 }

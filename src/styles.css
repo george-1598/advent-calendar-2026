@@ -1689,3 +1689,9 @@ span.feed-photo { height: 140px; }
 @keyframes unwrap-miss { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @keyframes unwrap-win { 50% { transform: scale(1.04); } }
 @keyframes unwrap-shine { from { background-position: 150% 0; } to { background-position: -60% 0; } }
+
+/* Admin: reset a player's day */
+.admin-reset-day { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.admin-reset-day select { padding: 7px 10px; border-radius: 10px; border: 1.5px solid #e2d9ca; background: #fff; font: inherit; font-size: 14px; max-width: 100%; }
+.admin-reset-day .admin-link { justify-self: auto; }
+.admin-reset-day p { flex-basis: 100%; margin: 0; }

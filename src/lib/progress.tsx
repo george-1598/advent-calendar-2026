@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { supabase } from './supabase';
 import { useAuth } from './auth';
-import { useCalendars } from './calendars';
+import { MAIN_CALENDAR, useCalendars } from './calendars';
 import { useViewAs } from './viewAs';
 
 export interface DayProgress {
@@ -129,6 +129,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     const request = viewAsId
       ? supabase.rpc('admin_view_as_progress', { p_user: viewAsId, p_calendar: calendarId })
       : supabase.rpc('get_my_progress', { p_calendar: calendarId });
+    // Days the organiser reset for this player: forget boards this device saved for them.
+    if (!viewAsId) {
+      supabase.rpc('my_day_resets', { p_calendar: calendarId }).then(({ data, error }) => {
+        if (!error && Array.isArray(data)) forgetResetDays(calendarId, data as { day: number; reset_at: string }[]);
+      });
+    }
     request.then(({ data, error }) => {
       if (cancelled || error || !data) return;
       const rows = data as DayProgress[];
@@ -193,4 +199,25 @@ export function useProgress(): ProgressState {
   const ctx = useContext(ProgressContext);
   if (!ctx) throw new Error('useProgress must be used inside ProgressProvider');
   return ctx;
+}
+
+/**
+ * After an organiser resets a day, clear what this device saved for it (half-played
+ * Wordle rows, hangman letters, Einstein notes, the door animation), once per reset.
+ */
+function forgetResetDays(calendarId: string, resets: { day: number; reset_at: string }[]) {
+  try {
+    const cal = calendarId === MAIN_CALENDAR ? '' : `${calendarId}-`;
+    for (const r of resets) {
+      const seenKey = `advent-reset-${calendarId}-${r.day}`;
+      if (localStorage.getItem(seenKey) === r.reset_at) continue;
+      const prefixes = ['wordle', 'hangman', 'einstein'].map((g) => `advent-${g}-${cal}${r.day}-`);
+      Object.keys(localStorage)
+        .filter((k) => prefixes.some((p) => k.startsWith(p)) || k === `advent-door-${calendarId}-${r.day}`)
+        .forEach((k) => localStorage.removeItem(k));
+      localStorage.setItem(seenKey, r.reset_at);
+    }
+  } catch {
+    // storage unavailable: nothing saved to forget
+  }
 }
