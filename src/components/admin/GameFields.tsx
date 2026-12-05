@@ -15,6 +15,7 @@ import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, question
 import { MAIN_CALENDAR } from '../../lib/calendars';
 import { DOORS_DONE, GAME_KINDS, MEMORY_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DOORS, DoorDrawing, PALETTE, encodeColors } from '../games/doorArt';
+import { RetroCar, plateParts } from '../games/Plate';
 import { plain, toMorse } from '../games/morseCode';
 
 interface Props {
@@ -119,6 +120,9 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers[0] === UNWRAP_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'postcard':
       return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'plate':
+      if (!plateParts(content.plate?.text ?? '').length) return 'Type the number plate.';
+      return answers.length ? null : 'Add at least one accepted answer.';
     case 'doormemory':
       return answers[0] === DOORS_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'wreath': {
@@ -378,6 +382,51 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
           <TruthsFields content={content} answers={answers} onChange={onChange} />
         </>
       );
+    case 'plate': {
+      const cfg = content.plate ?? {};
+      const parts = plateParts(cfg.text ?? '');
+      const setPlate = (patch: Partial<NonNullable<GameContent['plate']>>) => setContent({ plate: { ...cfg, ...patch } });
+      return (
+        <>
+          {prompt('Question', 'e.g. This plate tells our story. What does it mean?', 2)}
+          <label>
+            <span>Number plate</span>
+            <input className="admin-plate-input" value={cfg.text ?? ''} maxLength={12} placeholder="BV 24 DEC" onChange={(e) => setPlate({ text: e.target.value.toUpperCase() })} />
+            <small>Spaces split it into parts (up to 12 characters). Romanian plates look like “BV 24 DEC”: county, numbers, letters.</small>
+          </label>
+          {parts.length > 0 && (
+            <div className="admin-plate-preview">
+              <RetroCar parts={parts} retro={Boolean(cfg.retro)} open={null} clues={parts.map((_, i) => Boolean(cfg.clues?.[i]?.trim()))} onPart={() => undefined} />
+            </div>
+          )}
+          <label className="admin-check">
+            <input type="checkbox" checked={Boolean(cfg.retro)} onChange={(e) => setPlate({ retro: e.target.checked })} />
+            <span>Retro plate (no blue EU strip, like an old car)</span>
+          </label>
+          {parts.map((p, i) => (
+            <label key={i}>
+              <span>Clue for “{p}” (optional)</span>
+              <input
+                value={cfg.clues?.[i] ?? ''}
+                placeholder={i === 0 ? 'e.g. The county where we met' : i === 1 ? 'e.g. The day we always celebrate' : 'e.g. Read it as a month'}
+                onChange={(e) => {
+                  const clues = parts.map((_, k) => cfg.clues?.[k] ?? '');
+                  clues[i] = e.target.value;
+                  setPlate({ clues });
+                }}
+              />
+            </label>
+          ))}
+          {parts.length > 0 && (
+            <label className="admin-check">
+              <input type="checkbox" checked={Boolean(cfg.earnClues)} onChange={(e) => setPlate({ earnClues: e.target.checked })} />
+              <span>Clues unlock one by one after wrong guesses (otherwise they can tap them any time)</span>
+            </label>
+          )}
+          {answerList('Accepted answers', 'Brașov, 24 December\nChristmas Eve in Brașov')}
+        </>
+      );
+    }
     case 'paintdoor':
       return (
         <>

@@ -1799,3 +1799,26 @@ span.feed-photo { height: 140px; }
 .admin-wreath-counts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; }
 .admin-field { display: grid; gap: 6px; }
 .doors-defs { position: absolute; width: 0; height: 0; }
+
+/* ---------- Number plate riddle ---------- */
+.plate { justify-items: center; min-width: 0; }
+.plate-car { display: block; width: 100%; max-width: 420px; height: auto; overflow: visible; }
+.plate-text { font-family: var(--font); font-weight: 700; letter-spacing: 0.04em; fill: #151515; }
+.plate-ro { font-family: var(--font); font-size: 7px; font-weight: 700; fill: #fff; }
+.plate-part-hit { fill: transparent; transition: fill 0.15s; }
+.plate-part.has-clue { cursor: pointer; }
+.plate-part.has-clue:hover .plate-part-hit { fill: rgba(255, 210, 0, 0.25); }
+.plate-part.is-open .plate-part-hit { fill: rgba(255, 210, 0, 0.45); }
+.plate-dot { fill: #e0a400; animation: plate-pulse 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.plate-part.is-open .plate-dot { animation: none; }
+@keyframes plate-pulse { 50% { transform: scale(1.5); opacity: 0.6; } }
+.plate-clue {
+  display: grid; justify-items: center; gap: 2px; min-height: 52px; width: min(360px, 100%); padding: 10px 14px; text-align: center;
+  border-radius: 4px; background: #fffbe8; border: 1px solid #ecdfae; box-shadow: 0 2px 6px rgba(80, 60, 10, 0.12);
+  transform: rotate(-0.6deg); align-content: center;
+}
+.plate-clue strong { font-size: 12px; letter-spacing: 0.14em; color: #8a6d12; }
+.plate-clue span { font-family: 'Caveat', cursive; font-size: 21px; line-height: 1.15; color: #2d2a26; }
+.plate-clue .plate-clue-help { font-family: inherit; font-size: 13px; color: #8a847c; }
+.admin-plate-input { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.admin-plate-preview { max-width: 280px; }

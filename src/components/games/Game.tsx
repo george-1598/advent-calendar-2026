@@ -31,6 +31,7 @@ const Postcard = lazy(() => reloadIfStale(import('./Postcard')));
 const PaintDoor = lazy(() => reloadIfStale(import('./PaintDoor')));
 const DoorMemory = lazy(() => reloadIfStale(import('./DoorMemory')));
 const Wreath = lazy(() => reloadIfStale(import('./Wreath')));
+const Plate = lazy(() => reloadIfStale(import('./Plate')));
 
 const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   riddle: Riddle,
@@ -57,6 +58,7 @@ const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   paintdoor: PaintDoor,
   doormemory: DoorMemory,
   wreath: Wreath,
+  plate: Plate,
   chain: Chain,
 };
 

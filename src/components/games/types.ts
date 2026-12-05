@@ -2,7 +2,7 @@ export type GameKind =
   | 'riddle' | 'wordle' | 'song' | 'map' | 'quiz' | 'timeline' | 'anagram' | 'treasure'
   | 'morse' | 'zoom' | 'memory' | 'emoji' | 'hangman' | 'cipher' | 'hotcold'
   | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
-  | 'paintdoor' | 'doormemory' | 'wreath';
+  | 'paintdoor' | 'doormemory' | 'wreath' | 'plate';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -29,6 +29,7 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'paintdoor', label: 'Paint the door (colour it from memory)' },
   { id: 'doormemory', label: 'Door memory (open the doors in order)' },
   { id: 'wreath', label: 'Decorate the wreath' },
+  { id: 'plate', label: 'Number plate riddle (what does the plate mean?)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -93,6 +94,8 @@ export interface GameContent {
   doors?: { count?: number; rounds?: number; speed?: number };
   /** wreath: how many of each decoration, and the message on the sign */
   wreath?: { bows?: number; cones?: number; oranges?: number; mistletoe?: number; message?: string };
+  /** plate: the plate text (parts split at spaces), a clue per part, retro look, clues unlocked by wrong guesses */
+  plate?: { text?: string; clues?: string[]; retro?: boolean; earnClues?: boolean };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }
