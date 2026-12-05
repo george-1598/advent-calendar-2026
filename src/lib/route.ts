@@ -60,6 +60,10 @@ export function useRoute(): Route {
 interface HistoryState {
   /** The day page was opened from the calendar, so "back" can use history. */
   fromCalendar?: boolean;
+  /** The day page was opened from the quest editor ("Preview"), so "back" returns there. */
+  fromEditor?: boolean;
+  /** On an editor entry: the day that was being edited, to reopen on return. */
+  editDay?: number;
   /** Calendar scroll position to restore on return. */
   scrollY?: number;
 }
@@ -71,14 +75,24 @@ export function openDayPage(day: number, color?: string) {
   } catch {
     // ignore
   }
-  const fromHome = parseRoute().name === 'home';
-  const state: HistoryState = { fromCalendar: fromHome || (history.state as HistoryState | null)?.fromCalendar };
+  const from = parseRoute().name;
+  const fromHome = from === 'home';
+  const fromEditor = from === 'admin' || from === 'mine';
+  const prev = history.state as HistoryState | null;
+  const state: HistoryState = {
+    fromCalendar: fromHome || (!fromEditor && prev?.fromCalendar),
+    fromEditor: fromEditor || (!fromHome && prev?.fromEditor),
+  };
   if (fromHome) {
     // Remember where the calendar was scrolled to.
     history.replaceState({ ...(history.state ?? {}), scrollY: window.scrollY }, '');
   }
-  // Moving between days replaces the entry, so "back" always returns to the calendar.
-  if (fromHome) history.pushState(state, '', `#/day/${day}`);
+  if (fromEditor) {
+    // Remember which day was being edited, to reopen it on the way back.
+    history.replaceState({ ...(history.state ?? {}), editDay: day }, '');
+  }
+  // Moving between days replaces the entry, so "back" always returns where we came from.
+  if (fromHome || fromEditor) history.pushState(state, '', `#/day/${day}`);
   else history.replaceState(state, '', `#/day/${day}`);
   window.dispatchEvent(new Event(ROUTE_EVENT));
   window.scrollTo(0, 0);
@@ -101,6 +115,24 @@ export function goHome() {
   history.pushState({}, '', '#/');
   window.dispatchEvent(new Event(ROUTE_EVENT));
 }
+
+/** Leave a day page: back to the editor if it was opened from there, else to the calendar. */
+export function leaveDay() {
+  if ((history.state as HistoryState | null)?.fromEditor) {
+    history.back();
+    return;
+  }
+  goHome();
+}
+
+/** This day page was opened from the quest editor. */
+export const openedFromEditor = () => Boolean((history.state as HistoryState | null)?.fromEditor);
+
+/** On the editor page: the day that was being previewed, if we just came back from it. */
+export const previewedDay = (): number | null => {
+  const d = (history.state as HistoryState | null)?.editDay;
+  return typeof d === 'number' ? d : null;
+};
 
 export function savedScroll(): number | null {
   const y = (history.state as HistoryState | null)?.scrollY;

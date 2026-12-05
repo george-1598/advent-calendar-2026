@@ -6,7 +6,7 @@ import { useProgress } from '../lib/progress';
 import { calendarLabel, useCalendars } from '../lib/calendars';
 import { useNow } from '../lib/useNow';
 import { TOTAL_DAYS, YEAR, formatCountdown, isUnlocked, unlockAt } from '../lib/time';
-import { dayColor, goHome, openAdmin, openDayPage, openMine } from '../lib/route';
+import { dayColor, leaveDay, openAdmin, openDayPage, openMine, openedFromEditor } from '../lib/route';
 import { StarIcon, LockIcon } from './icons';
 import { DayHints, ThanksBox } from './DayNotes';
 import DayHelp from './DayHelp';
@@ -55,7 +55,7 @@ export default function DayPage({ day, code }: { day: number; code?: string }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) goHome();
+      if (e.key === 'Escape' && !(e.target instanceof HTMLInputElement)) leaveDay();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -85,8 +85,8 @@ export default function DayPage({ day, code }: { day: number; code?: string }) {
     <article className="day-page" style={{ '--day': color } as CSSProperties}>
       {door && <DoorOpening calendarId={calendarId} day={day} color={color} onDone={closeDoor} />}
       <header className="day-hero">
-        <button className="day-back" onClick={goHome}>
-          ← Back to the calendar
+        <button className="day-back" onClick={leaveDay}>
+          {openedFromEditor() ? '← Back to the editor' : '← Back to the calendar'}
         </button>
         {!calendar.is_main && <span className="day-hero-calendar">{calendarLabel(calendar)}</span>}
         <span className="day-hero-kicker">December</span>

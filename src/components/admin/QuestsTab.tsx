@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatCountdown } from '../../lib/time';
 import { useNow } from '../../lib/useNow';
-import { openDayPage } from '../../lib/route';
+import { openDayPage, previewedDay } from '../../lib/route';
 import type { Player } from './PlayersTab';
 import { EditorCalendar, useEditorCalendar } from './editorCalendar';
 import { TEMPLATES } from './templates';
@@ -91,6 +91,15 @@ export default function QuestsTab({
     requestAnimationFrame(() => document.getElementById(`quest-day-${focusDay.day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusDay, quests === null]);
+
+  // Back from "Preview (as you)": reopen the day that was being edited.
+  useEffect(() => {
+    const day = previewedDay();
+    if (!day || !quests || focusDay) return;
+    setEditing(day);
+    requestAnimationFrame(() => document.getElementById(`quest-day-${day}`)?.scrollIntoView({ block: 'start' }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quests === null]);
   useEffect(() => {
     load();
     supabase.rpc('admin_dashboard', { p_calendar: calendarId }).then(({ data }) => data && setPlayers(data as Player[]));
