@@ -14,6 +14,7 @@ import { badgeIcon } from '../lib/badgeIcons';
 import ErrorBoundary from './ErrorBoundary';
 import { MemoryBox } from './Memories';
 import DoorOpening, { doorSeen } from './DoorOpening';
+import DayRecap from './DayRecap';
 import { useViewAs } from '../lib/viewAs';
 
 interface Quest {
@@ -172,6 +173,7 @@ export default function DayPage({ day, code }: { day: number; code?: string }) {
                 <p className="day-reward-text">{progress?.reward}</p>
                 <ThanksBox day={day} />
                 <MemoryBox day={day} />
+                <DayRecap day={day} solvedAt={progress?.solved_at} />
               </div>
             ) : (
               <DayHelp day={day} progress={progress} />
