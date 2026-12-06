@@ -2,7 +2,7 @@ import type { GameContent, GameKind } from '../games/types';
 import { toMorse } from '../games/morseCode';
 import { EXAMPLE_SUSPECTS } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY } from '../games/einsteinLogic';
-import { DOORS_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, DOORS_DONE, HL_DONE, TREELOT_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
 import { DOORS, encodeColors } from '../games/doorArt';
 
 /** A ready-made example quest. Loads into the editor; the gift is left for the creator to write. */
@@ -355,6 +355,32 @@ export const TEMPLATES: QuestTemplate[] = [
     kind: 'radio',
     content: { prompt: 'Night drive home… the driver wants folk music! Find the station 📻', radio: { name: 'Europa FM', freq: 103.2, names: true, captions: true } },
     answers: [RADIO_DONE],
+  },
+  {
+    id: 'treelot',
+    label: '🎄 The perfect tree (before the shop closes)',
+    title: 'The perfect tree',
+    kind: 'treelot',
+    content: { prompt: 'The tree shop closes at 8! Find one that fits our living room 🎄', treelot: { ceiling: 2.5, topper: 0.2, seconds: 60, difficulty: 2 } },
+    answers: [TREELOT_DONE],
+    hint: 'The seller is 1.80 m tall: compare the trees with him',
+  },
+  {
+    id: 'bow',
+    label: '🎀 The jute bow',
+    title: 'Our jute bow',
+    kind: 'bow',
+    content: { prompt: 'Remember the jute bow we made for the tree? Make one again! 🎀', bow: { loops: 4, difficulty: 2, message: 'Made by us ❤️' } },
+    answers: [BOW_DONE],
+  },
+  {
+    id: 'bottles',
+    label: '🫧 Mineral or still? (needs bottle photos)',
+    title: 'Mineral or still?',
+    kind: 'bottles',
+    content: { prompt: 'Do you know your water? Mineral or still? 💧', bottles: { items: [], mistakes: 1 } },
+    answers: [BOTTLES_DONE],
+    photo: true,
   },
   {
     id: 'chain',

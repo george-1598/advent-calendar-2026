@@ -4,7 +4,7 @@ export type GameKind =
   | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
   | 'paintdoor' | 'doormemory' | 'wreath' | 'plate'
   | 'frost' | 'jigsaw' | 'spotdiff' | 'rebus' | 'higherlower' | 'lights' | 'thennow'
-  | 'tent' | 'market' | 'radio';
+  | 'tent' | 'market' | 'radio' | 'bottles' | 'treelot' | 'bow';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -42,6 +42,9 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'tent', label: 'Hold down the wedding tent (storm!)' },
   { id: 'market', label: 'Christmas market crowd (Craiova)' },
   { id: 'radio', label: 'Find the station (night drive radio)' },
+  { id: 'bottles', label: 'Mineral or still? (your bottle photos)' },
+  { id: 'treelot', label: 'The perfect tree (before the shop closes)' },
+  { id: 'bow', label: 'The jute bow (tie it step by step)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -61,6 +64,9 @@ export const LIGHTS_DONE = 'tree lit';
 export const TENT_DONE = 'tent held';
 export const MARKET_DONE = 'made it through the market';
 export const RADIO_DONE = 'found the folk station';
+export const BOTTLES_DONE = 'bottles sorted';
+export const TREELOT_DONE = 'tree bought';
+export const BOW_DONE = 'bow tied';
 
 export interface GameContent {
   prompt?: string;
@@ -135,6 +141,12 @@ export interface GameContent {
   market?: { trips?: number; difficulty?: number; stall?: string };
   /** radio: the folk station's name and frequency, show names on the display, describe what's playing */
   radio?: { name?: string; freq?: number; names?: boolean; captions?: boolean };
+  /** bottles: the bottle photos (mineral or still), mistakes allowed (0–3) */
+  bottles?: { items?: import('./Bottles').BottleItem[]; mistakes?: number };
+  /** treelot: ceiling height and star (metres), seconds until the shop closes, difficulty (1–3) */
+  treelot?: { ceiling?: number; topper?: number; seconds?: number; difficulty?: number };
+  /** bow: 2 or 4 loops, difficulty (1–3), the message on the gift tag */
+  bow?: { loops?: number; difficulty?: number; message?: string };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }

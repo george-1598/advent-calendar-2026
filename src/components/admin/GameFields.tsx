@@ -13,12 +13,13 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { DOORS_DONE, GAME_KINDS, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, DOORS_DONE, GAME_KINDS, TREELOT_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
 import { useImageUrl } from '../games/QuestImage';
 import { usePhotoSize } from '../games/photoSize';
 import { RebusLine } from '../games/Rebus';
 import type { HLItem } from '../games/HigherLower';
+import type { BottleItem } from '../games/Bottles';
 import { DOORS, DoorDrawing, PALETTE, encodeColors } from '../games/doorArt';
 import { RetroCar, plateParts } from '../games/Plate';
 import { plain, toMorse } from '../games/morseCode';
@@ -127,6 +128,15 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'lights':
       return answers[0] === LIGHTS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'bottles': {
+      const n = (content.bottles?.items ?? []).filter((b) => b.image).length;
+      if (n < 2) return 'Add at least two bottle photos.';
+      return answers[0] === BOTTLES_DONE ? null : 'Change any setting to finish setting up the game.';
+    }
+    case 'treelot':
+      return answers[0] === TREELOT_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'bow':
+      return answers[0] === BOW_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'tent':
       return answers[0] === TENT_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'market':
@@ -416,6 +426,76 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
           <TruthsFields content={content} answers={answers} onChange={onChange} />
         </>
       );
+    case 'bottles':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Do you know your water? Mineral or still? 💧', 2)}
+          <BottlesFields day={day} content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'treelot': {
+      const c = content.treelot ?? {};
+      const set = (patch: Partial<NonNullable<GameContent['treelot']>>) => onChange({ ...content, treelot: { ...c, ...patch } }, [TREELOT_DONE]);
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. The tree shop closes at 8! Find one that fits our living room 🎄', 2)}
+          <div className="admin-hl-words">
+            <label>
+              <span>Ceiling height (m)</span>
+              <input type="number" min={2} max={3.2} step={0.05} value={c.ceiling ?? 2.5} onChange={(e) => set({ ceiling: Number(e.target.value) || 2.5 })} />
+            </label>
+            <label>
+              <span>Star / topper (m)</span>
+              <input type="number" min={0} max={0.5} step={0.05} value={c.topper ?? 0.2} onChange={(e) => set({ topper: Number(e.target.value) })} />
+            </label>
+          </div>
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+              <option value={1}>Easy (25 cm of room, two trees fit)</option>
+              <option value={2}>Medium (15 cm of room)</option>
+              <option value={3}>Hard (8 cm of room)</option>
+            </select>
+          </label>
+          <label>
+            <span>Seconds until the shop closes</span>
+            <input type="number" min={30} max={180} value={c.seconds ?? 60} onChange={(e) => set({ seconds: Math.max(30, Math.min(180, Number(e.target.value) || 60)) })} />
+            <small>Measuring a tree costs 10 seconds. The seller (1.80 m) stands next to the trees for comparison.</small>
+          </label>
+          <FixedAnswer answers={answers} value={TREELOT_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
+    case 'bow': {
+      const c = content.bow ?? {};
+      const set = (patch: Partial<NonNullable<GameContent['bow']>>) => onChange({ ...content, bow: { ...c, ...patch } }, [BOW_DONE]);
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Remember the jute bow we made for the tree? Make one again! 🎀', 2)}
+          <label>
+            <span>Loops</span>
+            <select value={(c.loops ?? 4) >= 4 ? 4 : 2} onChange={(e) => set({ loops: Number(e.target.value) })}>
+              <option value={2}>2 loops (simple bow)</option>
+              <option value={4}>4 loops (double bow)</option>
+            </select>
+          </label>
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+              <option value={1}>Easy</option>
+              <option value={2}>Medium</option>
+              <option value={3}>Hard (loops must match closely, precise snips)</option>
+            </select>
+          </label>
+          <label>
+            <span>Message on the gift tag (optional)</span>
+            <input value={c.message ?? ''} maxLength={16} placeholder="Made by us ❤️" onChange={(e) => set({ message: e.target.value })} />
+          </label>
+          <small>Mistakes don’t fail the day: a floppy loop or wonky cut is just redone, and the bow gets 1–3 stars.</small>
+          <FixedAnswer answers={answers} value={BOW_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
     case 'tent': {
       const c = content.tent ?? {};
       const set = (patch: Partial<NonNullable<GameContent['tent']>>) => onChange({ ...content, tent: { ...c, ...patch } }, [TENT_DONE]);
@@ -1831,6 +1911,48 @@ function HigherLowerFields({ day, content, answers, onChange }: { day: number; c
       <label className="admin-check">
         <input type="checkbox" checked={Boolean(cfg.shuffle)} onChange={(e) => set({ shuffle: e.target.checked })} />
         <span>Shuffle the cards each game (otherwise they come in this order)</span>
+      </label>
+    </>
+  );
+}
+
+function BottlesFields({ day, content, answers, onChange }: { day: number; content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const cfg = content.bottles ?? {};
+  const items: BottleItem[] = cfg.items ?? [];
+  const set = (patch: Partial<NonNullable<GameContent['bottles']>>) => onChange({ ...content, bottles: { ...cfg, ...patch } }, [BOTTLES_DONE]);
+  const setItem = (i: number, patch: Partial<BottleItem>) => set({ items: items.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+  useEffect(() => {
+    if (answers[0] !== BOTTLES_DONE) onChange(content, [BOTTLES_DONE]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <>
+      {items.map((b, i) => (
+        <div key={i} className="admin-bottle">
+          <strong>{i + 1}</strong>
+          <ImagePicker day={day} value={b.image} label="Bottle photo" onChange={(image) => setItem(i, { image })} />
+          <div className="admin-bottle-kind" role="radiogroup" aria-label="Mineral or still">
+            <button type="button" className={b.sparkling ? 'is-on' : ''} onClick={() => setItem(i, { sparkling: true })}>🫧 Mineral</button>
+            <button type="button" className={!b.sparkling ? 'is-on' : ''} onClick={() => setItem(i, { sparkling: false })}>💧 Still</button>
+          </div>
+          <input value={b.label ?? ''} maxLength={24} placeholder="Name (optional), e.g. Borsec" aria-label="Name" onChange={(e) => setItem(i, { label: e.target.value })} />
+          <button type="button" className="admin-link admin-link--danger" onClick={() => set({ items: items.filter((_, k) => k !== i) })}>Remove</button>
+        </div>
+      ))}
+      {items.length < 12 && (
+        <button type="button" className="admin-link" onClick={() => set({ items: [...items, { sparkling: items.length % 2 === 0 }] })}>
+          + Add a bottle
+        </button>
+      )}
+      <label>
+        <span>Mistakes allowed</span>
+        <select value={cfg.mistakes ?? 1} onChange={(e) => set({ mistakes: Number(e.target.value) })}>
+          <option value={0}>None: every bottle right</option>
+          <option value={1}>1</option>
+          <option value={2}>2</option>
+          <option value={3}>3</option>
+        </select>
+        <small>Players see the bottles in a random order. Too many mix-ups counts as a wrong try.</small>
       </label>
     </>
   );
