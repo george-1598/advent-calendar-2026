@@ -2,7 +2,7 @@ import type { GameContent, GameKind } from '../games/types';
 import { toMorse } from '../games/morseCode';
 import { EXAMPLE_SUSPECTS } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY } from '../games/einsteinLogic';
-import { DOORS_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
+import { DOORS_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
 import { DOORS, encodeColors } from '../games/doorArt';
 
 /** A ready-made example quest. Loads into the editor; the gift is left for the creator to write. */
@@ -330,6 +330,31 @@ export const TEMPLATES: QuestTemplate[] = [
     content: { prompt: 'Years later… 📷', thennow: { thenLabel: 'Then', nowLabel: '2026', question: 'What’s changed the most?' } },
     answers: [],
     photo: true,
+  },
+  {
+    id: 'tent',
+    label: '🎪 Hold down the wedding tent',
+    title: 'The wedding tent',
+    kind: 'tent',
+    content: { prompt: 'Remember the wedding where the tent flew away? Don’t let it happen again! 🎪', tent: { seconds: 30, pegs: 4, difficulty: 2, toast: 'Casă de piatră!' } },
+    answers: [TENT_DONE],
+  },
+  {
+    id: 'market',
+    label: '🎡 Christmas market crowd (Craiova)',
+    title: 'Mulled wine at the market',
+    kind: 'market',
+    content: { prompt: 'The Christmas market in Craiova is packed! Get us some mulled wine 🍷', market: { trips: 2, difficulty: 2, stall: 'Vin fiert' } },
+    answers: [MARKET_DONE],
+    hint: 'Wait for Santa: when he flies over, everyone stops to look up',
+  },
+  {
+    id: 'radio',
+    label: '📻 Find the station: night drive',
+    title: 'Night drive',
+    kind: 'radio',
+    content: { prompt: 'Night drive home… the driver wants folk music! Find the station 📻', radio: { name: 'Europa FM', freq: 103.2, names: true, captions: true } },
+    answers: [RADIO_DONE],
   },
   {
     id: 'chain',

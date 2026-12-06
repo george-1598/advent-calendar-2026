@@ -1966,3 +1966,75 @@ span.feed-photo { height: 140px; }
 .recap-guesses > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .recap-guess { padding: 4px 10px; border-radius: 999px; background: #f9e7e5; color: #8f2a22; font-size: 13px; overflow-wrap: anywhere; }
 .recap-guess.is-right { background: #e6f2ea; color: #2c5f40; font-weight: 600; }
+
+/* ---------- Hold down the wedding tent ---------- */
+.tent { justify-items: center; min-width: 0; }
+.tent-svg { display: block; width: 100%; max-width: 460px; height: auto; border-radius: 14px; user-select: none; touch-action: manipulation; }
+.tent-body { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.25s ease-out; }
+.tent-svg.is-flown .tent-body { animation: tent-fly 1.6s cubic-bezier(0.4, 0, 0.7, 0.2) forwards; }
+@keyframes tent-fly { 0% { transform: rotate(0); } 30% { transform: translate(10px, -40px) rotate(-12deg); } 100% { transform: translate(260px, -260px) rotate(40deg) scale(0.5); opacity: 0.3; } }
+.tent-svg.is-flown .tent-cake { animation: tent-cake 0.8s 0.3s ease-in forwards; }
+@keyframes tent-cake { to { transform: translate(-20px, 40px) rotate(-60deg); opacity: 0; } }
+.tent-rope { stroke: #d8d0c0; stroke-width: 1.4; }
+.tent-rope.is-tight { stroke: #f08a6b; stroke-width: 2; }
+.tent-rope.is-loose { stroke: #b9b2a6; stroke-dasharray: 3 3; opacity: 0.6; }
+.tent-peg { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tent-peg.is-danger rect:first-of-type { animation: tent-wobble 0.18s linear infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.tent-peg.is-out { opacity: 0.35; cursor: default; }
+@keyframes tent-wobble { 50% { transform: rotate(8deg); } }
+.tent-bonk { font-size: 14px; }
+.tent-bulb { fill: #ffe08a; animation: lights-twinkle 1.8s ease-in-out infinite; }
+.tent-wind path { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.6; stroke-linecap: round; animation: tent-gust 0.7s linear infinite; }
+.tent-wind.is-left path { animation-direction: reverse; }
+@keyframes tent-gust { from { transform: translateX(-80px); opacity: 0; } 30% { opacity: 1; } to { transform: translateX(360px); opacity: 0; } }
+.tent-rain line { stroke: rgba(200, 215, 235, 0.55); stroke-width: 1; animation: tent-rain 0.6s linear infinite; }
+@keyframes tent-rain { to { transform: translate(-20px, 260px); } }
+.tent-toast text { font-family: var(--font); font-weight: 700; font-size: 14px; fill: #7a5a12; }
+.tent-toast { animation: pop-in 0.5s var(--ease-out) both; }
+.tent-timer { width: min(320px, 90%); height: 6px; border-radius: 999px; background: #e2d9ca; overflow: hidden; }
+.tent-timer span { display: block; height: 100%; background: var(--day, #7a231c); }
+
+/* ---------- Christmas market crowd ---------- */
+.market { justify-items: center; min-width: 0; }
+.market-svg { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 14px; user-select: none; touch-action: none; }
+.market-stall-sign { font-size: 11px; }
+.market-stall-name { font-family: 'Caveat', cursive; font-size: 17px; font-weight: 700; fill: #ffd98a; }
+.market-bulb { animation: lights-twinkle 1.6s ease-in-out infinite; }
+.market-bubble text { font-family: var(--font); font-size: 9px; font-weight: 600; fill: #2d2a26; }
+.market-bubble { animation: pop-in 0.25s var(--ease-out) both; }
+.market-cup { font-size: 11px; }
+.market-sleigh { font-size: 20px; }
+.market-santa-emoji { font-size: 18px; }
+.market-win text { font-family: var(--font); font-weight: 700; font-size: 18px; fill: #7a231c; }
+.market-win { animation: pop-in 0.4s var(--ease-out) both; }
+.market-pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 44px); gap: 6px; }
+.market-pad button { border-radius: 12px; background: #2d2a26; color: #fff; font-size: 18px; touch-action: manipulation; }
+.market-pad button:nth-child(1) { grid-column: 2; grid-row: 1; }
+.market-pad button:nth-child(2) { grid-column: 1; grid-row: 2; }
+.market-pad button:nth-child(3) { grid-column: 2; grid-row: 2; }
+.market-pad button:nth-child(4) { grid-column: 3; grid-row: 2; }
+
+/* ---------- Find the station (night drive) ---------- */
+.radio { justify-items: center; min-width: 0; }
+.radio-scene { display: block; width: 100%; max-width: 460px; height: auto; border-radius: 14px; }
+.radio-scene-lcd { font-family: ui-monospace, monospace; font-size: 8px; fill: #ff4a3d; }
+.radio-panel { width: 100%; max-width: 460px; display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: linear-gradient(180deg, #1b1717, #0d0b0b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.3); }
+.radio-lcd { position: relative; display: grid; gap: 2px; padding: 10px 14px; border-radius: 8px; background: #160505; border: 1px solid #3a1010; min-height: 54px; }
+.radio-panel.is-on .radio-lcd { background: #250606; box-shadow: inset 0 0 18px rgba(255, 40, 30, 0.18); }
+.radio-lcd-main { font-family: ui-monospace, monospace; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; color: #ff3b30; text-shadow: 0 0 8px rgba(255, 60, 48, 0.7); }
+.radio-lcd-sub { font-family: ui-monospace, monospace; font-size: 11px; color: #c9443a; }
+.radio-signal { position: absolute; right: 12px; top: 12px; display: flex; gap: 2px; align-items: flex-end; height: 16px; }
+.radio-signal i { width: 4px; background: #4a1414; }
+.radio-signal i:nth-child(1) { height: 25%; } .radio-signal i:nth-child(2) { height: 50%; } .radio-signal i:nth-child(3) { height: 75%; } .radio-signal i:nth-child(4) { height: 100%; }
+.radio-signal i.is-on { background: #ff3b30; box-shadow: 0 0 4px #ff3b30; }
+.radio-caption { margin: 0; font-size: 13px; color: #e8c9c5; text-align: center; }
+.radio-controls { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.radio-btn { width: 40px; height: 40px; border-radius: 10px; background: #231d1d; color: #ff5a4a; font-size: 15px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.5); touch-action: none; }
+.radio-btn:disabled { opacity: 0.35; }
+.radio-knob {
+  width: 58px; height: 58px; border-radius: 50%; touch-action: none; cursor: ew-resize;
+  background: radial-gradient(circle at 40% 35%, #4a4444, #1b1818 70%); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 0 0 3px #2b2525;
+  position: relative;
+}
+.radio-knob::after { content: ''; position: absolute; left: 50%; top: 6px; width: 3px; height: 12px; margin-left: -1.5px; border-radius: 2px; background: #ff3b30; box-shadow: 0 0 6px #ff3b30; }
+.radio-knob:disabled { opacity: 0.5; cursor: default; }

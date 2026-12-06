@@ -13,7 +13,7 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { DOORS_DONE, GAME_KINDS, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { DOORS_DONE, GAME_KINDS, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
 import { useImageUrl } from '../games/QuestImage';
 import { usePhotoSize } from '../games/photoSize';
@@ -127,6 +127,12 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       return answers[0] === STAMPS_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'lights':
       return answers[0] === LIGHTS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'tent':
+      return answers[0] === TENT_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'market':
+      return answers[0] === MARKET_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'radio':
+      return answers[0] === RADIO_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'thennow':
       if (!content.thennow?.then || !content.thennow?.now) return 'Upload both photos.';
       return answers.length ? null : 'Add at least one accepted answer.';
@@ -410,6 +416,99 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
           <TruthsFields content={content} answers={answers} onChange={onChange} />
         </>
       );
+    case 'tent': {
+      const c = content.tent ?? {};
+      const set = (patch: Partial<NonNullable<GameContent['tent']>>) => onChange({ ...content, tent: { ...c, ...patch } }, [TENT_DONE]);
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Remember the wedding where the tent flew away? Don’t let it happen again! 🎪', 2)}
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+              <option value={1}>Easy (gentle gusts)</option>
+              <option value={2}>Medium</option>
+              <option value={3}>Hard (a proper storm)</option>
+            </select>
+          </label>
+          <label>
+            <span>Hold on for (seconds)</span>
+            <input type="number" min={15} max={60} value={c.seconds ?? 30} onChange={(e) => set({ seconds: Math.max(15, Math.min(60, Number(e.target.value) || 30)) })} />
+          </label>
+          <label>
+            <span>Pegs</span>
+            <select value={(c.pegs ?? 4) >= 5 ? 5 : 4} onChange={(e) => set({ pegs: Number(e.target.value) })}>
+              <option value={4}>4 pegs</option>
+              <option value={5}>5 pegs (one more to watch)</option>
+            </select>
+          </label>
+          <label>
+            <span>The toast when the storm passes</span>
+            <input value={c.toast ?? ''} maxLength={30} placeholder="Casă de piatră!" onChange={(e) => set({ toast: e.target.value })} />
+          </label>
+          <FixedAnswer answers={answers} value={TENT_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
+    case 'market': {
+      const c = content.market ?? {};
+      const set = (patch: Partial<NonNullable<GameContent['market']>>) => onChange({ ...content, market: { ...c, ...patch } }, [MARKET_DONE]);
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. The Christmas market in Craiova is packed! Get us some mulled wine 🍷', 2)}
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+              <option value={1}>Easy (a quiet evening)</option>
+              <option value={2}>Medium</option>
+              <option value={3}>Hard (Saturday night crowds)</option>
+            </select>
+          </label>
+          <label>
+            <span>Trips to the stall</span>
+            <select value={c.trips ?? 2} onChange={(e) => set({ trips: Number(e.target.value) })}>
+              <option value={1}>1</option>
+              <option value={2}>2</option>
+              <option value={3}>3</option>
+            </select>
+          </label>
+          <label>
+            <span>The stall’s name</span>
+            <input value={c.stall ?? ''} maxLength={24} placeholder="Vin fiert" onChange={(e) => set({ stall: e.target.value })} />
+          </label>
+          <small>Three bumps and the wine is spilled (a wrong try). When Santa flies over, the crowd stops to look up.</small>
+          <FixedAnswer answers={answers} value={MARKET_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
+    case 'radio': {
+      const c = content.radio ?? {};
+      const set = (patch: Partial<NonNullable<GameContent['radio']>>) => onChange({ ...content, radio: { ...c, ...patch } }, [RADIO_DONE]);
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Night drive home… the driver wants folk music! Find the station 📻', 2)}
+          <div className="admin-hl-words">
+            <label>
+              <span>Station name</span>
+              <input value={c.name ?? ''} maxLength={16} placeholder="EUROPA FM" onChange={(e) => set({ name: e.target.value })} />
+            </label>
+            <label>
+              <span>Frequency (MHz)</span>
+              <input type="number" min={87.5} max={108} step={0.1} value={c.freq ?? 103.2} onChange={(e) => set({ freq: Number(e.target.value) || 103.2 })} />
+            </label>
+          </div>
+          <label className="admin-check">
+            <input type="checkbox" checked={c.names !== false} onChange={(e) => set({ names: e.target.checked })} />
+            <span>Show station names on the display (easier: look for the name)</span>
+          </label>
+          <label className="admin-check">
+            <input type="checkbox" checked={c.captions !== false} onChange={(e) => set({ captions: e.target.checked })} />
+            <span>Describe what each station is playing (so it works with the sound off)</span>
+          </label>
+          <small>Five other stations (pop, news, carols, classical, football) share the dial. The music is made live in the browser.</small>
+          <FixedAnswer answers={answers} value={RADIO_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
     case 'lights':
       return (
         <>

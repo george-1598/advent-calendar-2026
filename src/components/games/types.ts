@@ -3,7 +3,8 @@ export type GameKind =
   | 'morse' | 'zoom' | 'memory' | 'emoji' | 'hangman' | 'cipher' | 'hotcold'
   | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
   | 'paintdoor' | 'doormemory' | 'wreath' | 'plate'
-  | 'frost' | 'jigsaw' | 'spotdiff' | 'rebus' | 'higherlower' | 'lights' | 'thennow';
+  | 'frost' | 'jigsaw' | 'spotdiff' | 'rebus' | 'higherlower' | 'lights' | 'thennow'
+  | 'tent' | 'market' | 'radio';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -38,6 +39,9 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'higherlower', label: 'Higher or lower (guess the next number)' },
   { id: 'lights', label: 'Light up the tree (switch every bulb on)' },
   { id: 'thennow', label: 'Then and now (compare two photos)' },
+  { id: 'tent', label: 'Hold down the wedding tent (storm!)' },
+  { id: 'market', label: 'Christmas market crowd (Craiova)' },
+  { id: 'radio', label: 'Find the station (night drive radio)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -54,6 +58,9 @@ export const JIGSAW_DONE = 'jigsaw complete';
 export const SPOTDIFF_DONE = 'differences found';
 export const HL_DONE = 'higher or lower complete';
 export const LIGHTS_DONE = 'tree lit';
+export const TENT_DONE = 'tent held';
+export const MARKET_DONE = 'made it through the market';
+export const RADIO_DONE = 'found the folk station';
 
 export interface GameContent {
   prompt?: string;
@@ -122,6 +129,12 @@ export interface GameContent {
   lights?: { difficulty?: number };
   /** thennow: the old and new photos (storage paths), their labels, and the question */
   thennow?: { then?: string; now?: string; thenLabel?: string; nowLabel?: string; question?: string };
+  /** tent: seconds to hold on (15–60), pegs (4 or 5), difficulty (1–3), the toast at the end */
+  tent?: { seconds?: number; pegs?: number; difficulty?: number; toast?: string };
+  /** market: trips to the stall (1–3), difficulty (1–3), the stall's name */
+  market?: { trips?: number; difficulty?: number; stall?: string };
+  /** radio: the folk station's name and frequency, show names on the display, describe what's playing */
+  radio?: { name?: string; freq?: number; names?: boolean; captions?: boolean };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }

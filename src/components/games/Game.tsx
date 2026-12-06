@@ -39,6 +39,9 @@ const Rebus = lazy(() => reloadIfStale(import('./Rebus')));
 const HigherLower = lazy(() => reloadIfStale(import('./HigherLower')));
 const Lights = lazy(() => reloadIfStale(import('./Lights')));
 const ThenNow = lazy(() => reloadIfStale(import('./ThenNow')));
+const Tent = lazy(() => reloadIfStale(import('./Tent')));
+const Market = lazy(() => reloadIfStale(import('./Market')));
+const Radio = lazy(() => reloadIfStale(import('./Radio')));
 
 const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   riddle: Riddle,
@@ -73,6 +76,9 @@ const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   higherlower: HigherLower,
   lights: Lights,
   thennow: ThenNow,
+  tent: Tent,
+  market: Market,
+  radio: Radio,
   chain: Chain,
 };
 
