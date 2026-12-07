@@ -75,7 +75,7 @@ export default function Breakfast({ day, content, solved }: GameProps) {
   return (
     <div className="game breakfast">
       {content.prompt && <p className="day-prompt">{content.prompt}</p>}
-      <BreakfastTable won={won} emojis={topics.map((t) => t.emoji || '💬')} />
+      <BreakfastTable />
       <p className="game-help">
         {won
           ? 'BINGO! You were really listening ☕🥐'

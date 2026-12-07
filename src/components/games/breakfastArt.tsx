@@ -1,46 +1,11 @@
-import { memo, useEffect, useState } from 'react';
+import { memo } from 'react';
 
-/**
- * The breakfast scene: a cosy kitchen on a winter morning, the family chatting around the
- * Christmas table. Speech bubbles cycle through emojis from all the topics (talked about
- * or not), so they never give the answer away.
- */
-export default function BreakfastTable({ won, emojis }: { won: boolean; emojis: string[] }) {
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => setTick((t) => t + 1), 1700);
-    return () => window.clearInterval(id);
-  }, []);
-  const pool = emojis.length ? emojis : ['💬'];
-  // Two people talk at a time, taking turns.
-  const talking = [tick % 3, (tick + 1) % 3];
-  const say = (i: number) => (won ? ['👏', '🎉', '❤️'][i] : pool[(tick * 2 + i * 5) % pool.length]);
+/** The breakfast scene: a cosy kitchen on a winter morning and the Christmas breakfast table. */
+export default function BreakfastTable() {
   return (
     <svg viewBox="0 0 360 170" className="breakfast-table" aria-hidden="true">
       <Kitchen />
-      {/* The family, behind the table */}
-      <Person x={78} kind="grandma" talking={talking.includes(0)} />
-      <Person x={180} kind="dad" talking={talking.includes(1)} />
-      <Person x={282} kind="mum" talking={talking.includes(2)} />
       <Table />
-      {/* Speech bubbles */}
-      {[78, 180, 282].map((x, i) =>
-        won || talking.includes(i) ? (
-          <g key={`${i}-${won ? 'won' : tick}`} transform={`translate(${x} 22)`}>
-            <g className="breakfast-bubble">
-              <path
-                d="M-22 -14 h44 a8 8 0 0 1 8 8 v11 a8 8 0 0 1 -8 8 h-17 l-5 8 -5 -8 h-17 a8 8 0 0 1 -8 -8 v-11 a8 8 0 0 1 8 -8 z"
-                fill="#fff"
-                stroke="#e0d3bd"
-              />
-              <text x="0" y="6" textAnchor="middle" className="breakfast-bubble-emoji">
-                {say(i)}
-                {won ? '' : ' …'}
-              </text>
-            </g>
-          </g>
-        ) : null,
-      )}
     </svg>
   );
 }
@@ -99,56 +64,6 @@ const Kitchen = memo(function Kitchen() {
     </g>
   );
 });
-
-/** A family member seen from the front, behind the table. */
-function Person({ x, kind, talking }: { x: number; kind: 'grandma' | 'dad' | 'mum'; talking: boolean }) {
-  const c = {
-    grandma: { top: '#6b4a8a', skin: '#f1c9a5', hair: '#d9d6d2' },
-    dad: { top: '#2f5d8c', skin: '#e9b98f', hair: '#4a3424' },
-    mum: { top: '#b3202a', skin: '#f3cdb0', hair: '#8a4a22' },
-  }[kind];
-  const head = 68;
-  return (
-    <g transform={`translate(${x} 0)`}>
-      {/* Shoulders / jumper with a Christmas pattern */}
-      <path d={`M-30 112 Q-30 ${head + 22} -12 ${head + 18} H12 Q30 ${head + 22} 30 112 Z`} fill={c.top} />
-      <path d={`M-26 ${head + 34} H26`} stroke="#fff" strokeWidth="2" strokeDasharray="3 3" opacity="0.7" />
-      {kind === 'dad' && <path d={`M-4 ${head + 18} L0 ${head + 30} L4 ${head + 18} Z`} fill="#f4f4f4" />}
-      {/* Head */}
-      {kind === 'mum' && <circle cx="0" cy={head - 16} r="8" fill={c.hair} />}
-      <circle cx="0" cy={head} r="15" fill={c.skin} />
-      {kind === 'grandma' ? (
-        <>
-          {/* Headscarf (basma) */}
-          <path d={`M-17 ${head + 2} Q-18 ${head - 22} 0 ${head - 20} Q18 ${head - 22} 17 ${head + 2} Q12 ${head - 10} 0 ${head - 11} Q-12 ${head - 10} -17 ${head + 2} Z`} fill="#c0392b" />
-          <circle cx="-8" cy={head - 14} r="1.4" fill="#fff" />
-          <circle cx="4" cy={head - 16} r="1.4" fill="#fff" />
-          <circle cx="10" cy={head - 9} r="1.4" fill="#fff" />
-          <path d={`M-14 ${head + 4} L-20 ${head + 18} M14 ${head + 4} L20 ${head + 18}`} stroke="#c0392b" strokeWidth="3" strokeLinecap="round" />
-          {/* Glasses */}
-          <circle cx="-5.5" cy={head} r="4" fill="none" stroke="#5a4a3a" strokeWidth="1.2" />
-          <circle cx="5.5" cy={head} r="4" fill="none" stroke="#5a4a3a" strokeWidth="1.2" />
-          <path d={`M-1.5 ${head} h3`} stroke="#5a4a3a" strokeWidth="1.2" />
-        </>
-      ) : (
-        <path d={`M-15 ${head - 2} Q-14 ${head - 18} 0 ${head - 17} Q14 ${head - 18} 15 ${head - 2} Q8 ${head - 12} 0 ${head - 11} Q-8 ${head - 12} -15 ${head - 2} Z`} fill={c.hair} />
-      )}
-      {/* Eyes, cheeks, mouth */}
-      <circle cx="-5.5" cy={head} r="1.5" fill="#2d2a26" />
-      <circle cx="5.5" cy={head} r="1.5" fill="#2d2a26" />
-      <circle cx="-9" cy={head + 5} r="2.4" fill="#ff8f8f" opacity="0.45" />
-      <circle cx="9" cy={head + 5} r="2.4" fill="#ff8f8f" opacity="0.45" />
-      {kind === 'dad' && <path d={`M-6 ${head + 6} q3 -2 6 0 q3 -2 6 0 q-3 2.5 -6 0.6 q-3 1.9 -6 -0.6 Z`} fill="#4a3424" />}
-      {talking ? (
-        <ellipse cx="0" cy={head + 9} rx="3" ry="2.4" fill="#8a2a20" className="breakfast-talk" />
-      ) : (
-        <path d={`M-3.5 ${head + 9} q3.5 2.5 7 0`} fill="none" stroke="#8a2a20" strokeWidth="1.3" strokeLinecap="round" />
-      )}
-      {/* A hand with a mug or a fork on the table */}
-      <circle cx={kind === 'mum' ? -22 : 22} cy="114" r="5" fill={c.skin} />
-    </g>
-  );
-}
 
 /** The table: tartan cloth, lace runner, eggs, cozonac, cheese and tomatoes, zacuscă, mugs, a candle. */
 const Table = memo(function Table() {
