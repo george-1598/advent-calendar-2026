@@ -18,6 +18,8 @@ export class RadioEngine {
   private step = 0;
   private nextAt = 0;
   private crowd: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+  /** An uploaded recording that plays on the folk station instead of the generated horă. */
+  private song: HTMLAudioElement | null = null;
 
   constructor() {
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -54,6 +56,23 @@ export class RadioEngine {
     this.timer = window.setInterval(() => this.schedule(), 40);
   }
 
+  /** Use a real recording (URL) for the folk station. */
+  setSong(url: string | null) {
+    if (this.song) {
+      this.song.pause();
+      this.song = null;
+    }
+    if (!url) return;
+    const el = new Audio();
+    el.crossOrigin = 'anonymous';
+    el.src = url;
+    el.loop = true;
+    el.preload = 'auto';
+    this.ctx.createMediaElementSource(el).connect(this.stationGain);
+    this.song = el;
+    if (this.genre === 'folk') void el.play().catch(() => {});
+  }
+
   /** Which station is (nearest) on the dial, and how clearly (0–1). */
   tune(genre: Genre | null, clarity: number) {
     const t = this.ctx.currentTime;
@@ -62,6 +81,10 @@ export class RadioEngine {
       this.step = 0;
       this.nextAt = t + 0.05;
       this.setCrowd(genre === 'sport');
+      if (this.song) {
+        if (genre === 'folk') void this.song.play().catch(() => {});
+        else this.song.pause();
+      }
     }
     this.stationGain.gain.setTargetAtTime(genre ? 0.55 * clarity : 0, t, 0.05);
     this.noiseGain.gain.setTargetAtTime(0.03 + 0.16 * (1 - clarity), t, 0.05);
@@ -73,13 +96,14 @@ export class RadioEngine {
 
   close() {
     window.clearInterval(this.timer);
+    this.song?.pause();
     void this.ctx.close();
   }
 
   // ---- scheduling ----------------------------------------------------------
 
   private schedule() {
-    if (!this.genre) return;
+    if (!this.genre || (this.genre === 'folk' && this.song)) return;
     const ahead = this.ctx.currentTime + 0.25;
     while (this.nextAt < ahead) {
       const dur = this.play(this.genre, this.step, this.nextAt);

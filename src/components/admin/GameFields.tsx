@@ -6,7 +6,7 @@ import type { GameContent, GameKind } from '../games/types';
 import { parseMelody } from '../games/melody';
 import { useMelodyPlayer } from '../games/Song';
 import { TILE_ATTRIBUTION, TILE_URL, pinIcon } from '../games/MapPin';
-import QuestImage, { uploadQuestImage } from '../games/QuestImage';
+import QuestImage, { uploadQuestAudio, uploadQuestImage } from '../games/QuestImage';
 import { useEditorCalendar } from './editorCalendar';
 import Dial from '../games/Dial';
 import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
@@ -584,7 +584,15 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
             <input type="checkbox" checked={c.captions !== false} onChange={(e) => set({ captions: e.target.checked })} />
             <span>Describe what each station is playing (so it works with the sound off)</span>
           </label>
-          <small>Five other stations (pop, news, carols, classical, football) share the dial. The music is made live in the browser.</small>
+          <label>
+            <span>Song on the folk station (optional)</span>
+            <input value={c.songTitle ?? ''} maxLength={60} placeholder="e.g. Într-o nu știu care seară" onChange={(e) => set({ songTitle: e.target.value })} />
+          </label>
+          <AudioPicker day={day} value={c.song} onChange={(song) => set({ song })} />
+          <small>
+            Five other stations (pop, news, carols, classical, football) share the dial. Their music is made live in the browser; the folk
+            station plays your recording if you upload one (MP3/M4A, up to 10 MB), otherwise a made-up horă.
+          </small>
           <FixedAnswer answers={answers} value={RADIO_DONE} content={content} onChange={onChange} />
         </>
       );
@@ -1137,6 +1145,47 @@ function ImagePicker({
         />
         <span>{busy ? 'Uploading…' : label ?? (value ? 'Replace photo' : 'Upload a photo')}</span>
       </label>
+      {error && <p className="form-error">{error}</p>}
+    </div>
+  );
+}
+
+/** Upload (or remove) an audio clip, with a player to check it. */
+function AudioPicker({ day, value, onChange }: { day: number; value?: string; onChange: (path: string | undefined) => void }) {
+  const calendarId = useEditorCalendar();
+  const url = useImageUrl(value);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <div className="admin-image">
+      {value && url && <audio controls src={url} className="admin-audio" />}
+      <div className="game-row">
+        <label className="admin-upload">
+          <input
+            type="file"
+            accept="audio/*"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              setBusy(true);
+              setError(null);
+              try {
+                onChange(await uploadQuestAudio(day, file, calendarId));
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'Upload failed');
+              }
+              setBusy(false);
+            }}
+          />
+          <span>{busy ? 'Uploading…' : value ? 'Replace the recording' : '🎵 Upload a recording'}</span>
+        </label>
+        {value && (
+          <button type="button" className="game-secondary" onClick={() => onChange(undefined)}>
+            Remove
+          </button>
+        )}
+      </div>
       {error && <p className="form-error">{error}</p>}
     </div>
   );

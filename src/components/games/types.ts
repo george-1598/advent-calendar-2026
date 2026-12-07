@@ -139,8 +139,9 @@ export interface GameContent {
   tent?: { seconds?: number; pegs?: number; difficulty?: number; toast?: string };
   /** market: trips to the stall (1–3), difficulty (1–3), the stall's name */
   market?: { trips?: number; difficulty?: number; stall?: string };
-  /** radio: the folk station's name and frequency, show names on the display, describe what's playing */
-  radio?: { name?: string; freq?: number; names?: boolean; captions?: boolean };
+  /** radio: the folk station's name and frequency, show names on the display, describe what's playing,
+   *  and an optional uploaded recording (storage path) + its title for the folk station */
+  radio?: { name?: string; freq?: number; names?: boolean; captions?: boolean; song?: string; songTitle?: string };
   /** bottles: the bottle photos (mineral or still), mistakes allowed (0–3) */
   bottles?: { items?: import('./Bottles').BottleItem[]; mistakes?: number };
   /** treelot: ceiling height and star (metres), seconds until the shop closes, difficulty (1–3) */

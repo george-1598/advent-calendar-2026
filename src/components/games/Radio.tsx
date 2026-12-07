@@ -3,6 +3,7 @@ import { RADIO_DONE, type GameProps } from './types';
 import { useGameSubmit } from './useSubmit';
 import { playChime } from '../../lib/sound';
 import { RadioEngine, type Genre } from './radioAudio';
+import { useImageUrl } from './QuestImage';
 
 const MIN = 87.5;
 const MAX = 108.0;
@@ -34,6 +35,9 @@ export default function Radio({ day, content, solved }: GameProps) {
   const name = cfg.name?.trim() || 'EUROPA FM';
   const showNames = cfg.names !== false;
   const captions = cfg.captions !== false;
+  const songUrl = useImageUrl(cfg.song);
+  const songTitle = cfg.songTitle?.trim();
+  const folkCaption = songTitle ? `🪗 now playing: «${songTitle}»` : FOLK_CAPTION;
 
   // The folk station plus five others, spread over the band (the same every visit).
   const stations: Station[] = useMemo(() => {
@@ -43,7 +47,7 @@ export default function Radio({ day, content, solved }: GameProps) {
     const unique = picks.filter((p) => !seen.has(p.freq) && seen.add(p.freq));
     return [{ freq: target, genre: 'folk' as Genre, name: name.toUpperCase() }, ...unique.map((p) => ({ freq: p.freq, genre: p.genre, name: p.name }))];
   }, [target, name, day]);
-  const captionOf = (s: Station) => (s.genre === 'folk' ? FOLK_CAPTION : DECOYS.find((d) => d.genre === s.genre)?.caption ?? '');
+  const captionOf = (s: Station) => (s.genre === 'folk' ? folkCaption : DECOYS.find((d) => d.genre === s.genre)?.caption ?? '');
 
   const { busy, error, run } = useGameSubmit(day);
   const [on, setOn] = useState(false);
@@ -64,6 +68,9 @@ export default function Radio({ day, content, solved }: GameProps) {
     engine.current?.tune(nearest && clarity > 0 ? nearest.s.genre : null, clarity);
   }, [nearest, clarity]);
   useEffect(() => () => engine.current?.close(), []);
+  useEffect(() => {
+    if (on) engine.current?.setSong(songUrl);
+  }, [on, songUrl]);
 
   const power = () => {
     if (on) {
@@ -74,6 +81,7 @@ export default function Radio({ day, content, solved }: GameProps) {
     }
     engine.current = new RadioEngine();
     engine.current.resume();
+    engine.current.setSong(songUrl);
     engine.current.tune(nearest && clarity > 0 ? nearest.s.genre : null, clarity);
     setOn(true);
   };
@@ -193,6 +201,24 @@ export default function Radio({ day, content, solved }: GameProps) {
 }
 
 /** The view from the back seat: a dark car on a night highway, red dash lights, green barriers rushing by. */
+/** The little dashboard screen: squeeze longer names so they stay inside the frame. */
+function DashText({ text, dim }: { text: string; dim: boolean }) {
+  const room = 38;
+  const squeeze = text.length * 4.3 > room; // ~4.3 px per character at 7 px monospace
+  return (
+    <text
+      x="193"
+      y="177"
+      textAnchor="middle"
+      className="radio-scene-lcd"
+      style={{ opacity: dim ? 0.2 : 1 }}
+      {...(squeeze ? { textLength: room, lengthAdjust: 'spacingAndGlyphs' } : {})}
+    >
+      {text}
+    </text>
+  );
+}
+
 function NightDrive({ freq, on, display }: { freq: number; on: boolean; display: string }) {
   const [t, setT] = useState(0);
   useEffect(() => {
@@ -326,11 +352,9 @@ function NightDrive({ freq, on, display }: { freq: number; on: boolean; display:
       {/* Steering wheel (driver's side) */}
       <path d="M62 230 Q66 156 110 150 Q154 156 158 230" fill="none" stroke="#050404" strokeWidth="11" />
       {/* Centre console: the radio screen glowing red */}
-      <rect x="170" y="160" width="46" height="70" rx="4" fill="#0e0909" />
-      <rect x="175" y="166" width="36" height="16" rx="2" fill={on ? '#2a0707' : '#120606'} stroke={on ? '#ff3b30' : '#3a1212'} strokeWidth="0.8" />
-      <text x="193" y="177.5" textAnchor="middle" className="radio-scene-lcd" style={{ opacity: on ? 1 : 0.2 }}>
-        {on ? (display.length > 9 ? fmt(freq) : display || fmt(freq)) : ''}
-      </text>
+      <rect x="167" y="160" width="52" height="70" rx="4" fill="#0e0909" />
+      <rect x="171" y="166" width="44" height="16" rx="2" fill={on ? '#2a0707' : '#120606'} stroke={on ? '#ff3b30' : '#3a1212'} strokeWidth="0.8" />
+      <DashText text={on ? (display.length > 14 ? fmt(freq) : display || fmt(freq)) : ''} dim={!on} />
       {[0, 1, 2, 3].map((i) => (
         <circle key={i} cx={179 + i * 9.5} cy="190" r="1.6" fill="#ff3b30" opacity={on ? 0.85 : 0.3} />
       ))}

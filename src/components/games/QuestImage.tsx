@@ -46,6 +46,18 @@ export async function uploadQuestImage(day: number, file: File, calendarId: stri
   return path;
 }
 
+/** Upload a short audio clip (as is) to the day's folder. Returns the storage path. */
+export async function uploadQuestAudio(day: number, file: File, calendarId: string = MAIN_CALENDAR): Promise<string> {
+  if (file.size > 10 * 1024 * 1024) throw new Error('That file is over 10 MB — try a shorter clip.');
+  const type = file.type || 'audio/mpeg';
+  const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+  const folder = calendarId === MAIN_CALENDAR ? '' : `${calendarId}/`;
+  const path = `${folder}day-${String(day).padStart(2, '0')}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: type });
+  if (error) throw new Error(/mime|type/i.test(error.message) ? 'That audio format isn’t supported — try an MP3 or M4A.' : error.message);
+  return path;
+}
+
 /** Resize a photo on the device (max 1600px) and encode it as JPEG. */
 export async function resizeToJpeg(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);

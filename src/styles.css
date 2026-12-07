@@ -2017,7 +2017,7 @@ span.feed-photo { height: 140px; }
 /* ---------- Find the station (night drive) ---------- */
 .radio { justify-items: center; min-width: 0; }
 .radio-scene { display: block; width: 100%; max-width: 460px; height: auto; border-radius: 14px; }
-.radio-scene-lcd { font-family: ui-monospace, monospace; font-size: 8px; fill: #ff4a3d; }
+.radio-scene-lcd { font-family: ui-monospace, monospace; font-size: 7px; fill: #ff4a3d; }
 .radio-panel { width: 100%; max-width: 460px; display: grid; gap: 10px; padding: 14px; border-radius: 14px; background: linear-gradient(180deg, #1b1717, #0d0b0b); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px rgba(0, 0, 0, 0.3); }
 .radio-lcd { position: relative; display: grid; gap: 2px; padding: 10px 14px; border-radius: 8px; background: #160505; border: 1px solid #3a1010; min-height: 54px; }
 .radio-panel.is-on .radio-lcd { background: #250606; box-shadow: inset 0 0 18px rgba(255, 40, 30, 0.18); }
@@ -2087,3 +2087,4 @@ span.feed-photo { height: 140px; }
 .bow-tag text { font-family: 'Caveat', cursive; font-size: 13px; font-weight: 700; fill: #5a3a1e; }
 .bow-tag { animation: chain-rise 0.5s 0.4s var(--ease-out) both; }
 .bow-svg.is-done { animation: postcard-done 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.admin-audio { width: 100%; max-width: 360px; }
