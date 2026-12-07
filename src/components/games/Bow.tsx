@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BOW_DONE, type GameProps } from './types';
 import { useGameSubmit } from './useSubmit';
 import { playChime, playClick, playSnap, playTink } from '../../lib/sound';
+import { BowDefs, CraftTable, LivingRoom, Scissors } from './bowArt';
 
 const CX = 160;
 const CY = 104;
@@ -169,34 +170,23 @@ export default function Bow({ day, content, solved }: GameProps) {
       {content.prompt && <p className="day-prompt">{content.prompt}</p>}
       <p className="game-help">{help}</p>
       <svg viewBox="0 0 320 250" className={done ? 'bow-svg is-done' : 'bow-svg'} onPointerDown={holdStart} onPointerUp={holdEnd} onPointerLeave={holdEnd}>
-        <defs>
-          <pattern id="jute" width="6" height="6" patternUnits="userSpaceOnUse">
-            <rect width="6" height="6" fill="#c9a46a" />
-            <path d="M0 1.5 H6 M0 4.5 H6" stroke="#a9874f" strokeWidth="1" />
-            <path d="M1.5 0 V6 M4.5 0 V6" stroke="#d8b67f" strokeWidth="0.8" />
-          </pattern>
-          <radialGradient id="bow-bg">
-            <stop offset="0" stopColor="#faf3e6" />
-            <stop offset="1" stopColor="#ead9bd" />
-          </radialGradient>
-        </defs>
-        <rect width="320" height="250" fill={done ? '#16243a' : 'url(#bow-bg)'} />
+        <BowDefs />
+        {done ? <LivingRoom /> : <CraftTable />}
 
         <g className={done ? 'bow-on-tree' : ''}>
-          {done && (
-            <g>
-              {/* The tree the bow goes on */}
-              <path d="M160 70 L230 150 H200 L250 210 H70 L120 150 H90 Z" fill="#2f6b3f" transform="translate(0 30)" />
-              <rect x="152" y="240" width="16" height="12" fill="#6b4423" />
-              {[[130, 190], [190, 180], [160, 215], [110, 225], [215, 228], [150, 160]].map(([x, y]) => (
-                <circle key={`${x}${y}`} cx={x} cy={y} r="4" fill={['#e05a6d', '#ffd34d', '#6bc4ff'][(x + y) % 3]} className="market-bulb" />
-              ))}
-            </g>
-          )}
           <g transform={done ? 'translate(80 18) scale(0.5)' : `translate(${CX} ${CY}) scale(1.35) translate(${-CX} ${-CY + 6})`}>
             {/* Tails */}
             {([-1, 1] as const).map((side, i) =>
-              step >= (four ? 4 : 2) || done ? <path key={side} d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute)" stroke="#8d6c3c" strokeWidth="1" /> : null,
+              step >= (four ? 4 : 2) || done ? (
+                <g key={side}>
+                  <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute)" stroke="#8d6c3c" strokeWidth="1.2" strokeDasharray="2 0.8" />
+                  <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute-shade)" />
+                  {/* A few loose threads at the end */}
+                  {[-6, -2, 3, 7].map((dx, k) => (
+                    <line key={k} x1={CX + side * 26 + dx} y1={CY + 10 + tails[i] - (cuts[i] && Math.abs(dx) < 4 ? 8 : 1)} x2={CX + side * 26 + dx + (k % 2 ? 1 : -1)} y2={CY + 13 + tails[i] - (cuts[i] && Math.abs(dx) < 4 ? 8 : 1)} stroke="#a07a44" strokeWidth="0.7" />
+                  ))}
+                </g>
+              ) : null,
             )}
             {/* Ghost zone for the loop being pulled */}
             {guide && cur?.kind === 'loop' && (
@@ -208,26 +198,33 @@ export default function Bow({ day, content, solved }: GameProps) {
             {/* Finished loops (big pair, then the small pair on top) */}
             {[0, 1].map((tier) =>
               ([-1, 1] as const).map((side, s) =>
-                loops[tier][s] > 0 ? <path key={`${tier}${side}`} d={loopPath(side, loops[tier][s], tier)} fill="url(#jute)" stroke="#8d6c3c" strokeWidth="1.2" className="bow-loop" /> : null,
+                loops[tier][s] > 0 ? <JuteLoop key={`${tier}${side}`} side={side} len={loops[tier][s]} tier={tier} className="bow-loop" /> : null,
               ),
             )}
             {/* The loop being pulled right now */}
             {cur?.kind === 'loop' && pulling > 0 && (
-              <path d={loopPath(cur.side, pulling, cur.tier)} fill="url(#jute)" stroke="#8d6c3c" strokeWidth="1.2" opacity="0.92" />
+              <JuteLoop side={cur.side} len={pulling} tier={cur.tier} opacity={0.94} />
             )}
             {/* The knot, wrapped in twine */}
             <rect x={CX - 9} y={CY - 13} width="18" height="24" rx="5" fill="url(#jute)" stroke="#8d6c3c" />
-            {Array.from({ length: wraps }, (_, i) => (
-              <path key={i} d={`M${CX - 10} ${CY - 10 + i * 3.6} Q${CX} ${CY - 7 + i * 3.6} ${CX + 10} ${CY - 10 + i * 3.6}`} stroke="#6e5530" strokeWidth="1.6" fill="none" />
-            ))}
+            <rect x={CX - 9} y={CY - 13} width="18" height="24" rx="5" fill="url(#jute-shade)" />
+            {Array.from({ length: wraps }, (_, i) => {
+              const d = `M${CX - 10.5} ${CY - 10 + i * 3.6} Q${CX} ${CY - 6.6 + i * 3.6} ${CX + 10.5} ${CY - 10 + i * 3.6}`;
+              return (
+                <g key={i}>
+                  <path d={d} stroke="#5e4522" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+                  <path d={d} stroke="#b8945c" strokeWidth="1" fill="none" strokeDasharray="1.4 1.4" />
+                </g>
+              );
+            })}
             {/* Scissors and the angle mark for the tail being cut */}
             {cur?.kind === 'cut' && (
               <g transform={`translate(${CX + cur.side * 26} ${CY + 10 + tails[cur.side === -1 ? 0 : 1]})`}>
-                <line x1="0" y1="0" x2={Math.sin((cur.side * 45 * Math.PI) / 180) * 40} y2={-Math.cos((45 * Math.PI) / 180) * 40} stroke="#2e8b57" strokeWidth="2" strokeDasharray="4 3" />
+                <line x1="0" y1="0" x2={Math.sin((cur.side * 45 * Math.PI) / 180) * 44} y2={-Math.cos((45 * Math.PI) / 180) * 44} stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
+                <line x1="0" y1="0" x2={Math.sin((cur.side * 45 * Math.PI) / 180) * 44} y2={-Math.cos((45 * Math.PI) / 180) * 44} stroke="#2e8b57" strokeWidth="2" strokeDasharray="4 3" />
+                <circle cx={Math.sin((cur.side * 45 * Math.PI) / 180) * 44} cy={-Math.cos((45 * Math.PI) / 180) * 44} r="3" fill="#2e8b57" />
                 <g transform={`rotate(${angle})`}>
-                  <line x1="0" y1="10" x2="0" y2="-46" stroke="#6b6f75" strokeWidth="3" strokeLinecap="round" />
-                  <circle cx="-5" cy="16" r="5" fill="none" stroke="#c0392b" strokeWidth="2.4" />
-                  <circle cx="5" cy="16" r="5" fill="none" stroke="#c0392b" strokeWidth="2.4" />
+                  <Scissors />
                 </g>
               </g>
             )}
@@ -268,5 +265,20 @@ export default function Bow({ day, content, solved }: GameProps) {
       )}
       {error && <p className="form-error">{error}</p>}
     </div>
+  );
+}
+
+/** A burlap loop with shading, a darker opening and slightly frayed edges. */
+function JuteLoop({ side, len, tier, className, opacity }: { side: -1 | 1; len: number; tier: number; className?: string; opacity?: number }) {
+  const d = loopPath(side, len, tier);
+  const lift = tier === 0 ? 0 : -6;
+  return (
+    <g className={className} opacity={opacity}>
+      <path d={d} fill="url(#jute)" />
+      <path d={d} fill="url(#jute-shade)" />
+      <ellipse cx={CX + side * len * 0.6} cy={CY + lift} rx={len * 0.2} ry={len * 0.15} fill="#4a2e0c" opacity="0.4" />
+      <ellipse cx={CX + side * len * 0.6} cy={CY + lift - len * 0.03} rx={len * 0.17} ry={len * 0.11} fill="#2e1c06" opacity="0.25" />
+      <path d={d} fill="none" stroke="#8d6c3c" strokeWidth="1.3" strokeDasharray="2.2 0.9" />
+    </g>
   );
 }

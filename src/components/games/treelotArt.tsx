@@ -172,7 +172,7 @@ export function Seller({ height }: { height: number }) {
 }
 
 /** A fir tree whose top is exactly at `top` and whose foliage reaches `half` px each side. */
-export function FirTree({ x, top, ground, half, tone, seed }: { x: number; top: number; ground: number; half: number; tone: string; seed: number }) {
+export function FirTree({ x, top, ground, half, tone, seed, tag = true, snow = true }: { x: number; top: number; ground: number; half: number; tone: string; seed: number; tag?: boolean; snow?: boolean }) {
   const tiers = 5;
   const base = ground - 12;
   const span = base - top;
@@ -195,9 +195,9 @@ export function FirTree({ x, top, ground, half, tone, seed }: { x: number; top: 
         <path d={`M${x} ${y0} ${right} L${x + w} ${y1} ${bottom} L${x - w} ${y1} ${left} Z`} fill={tone} />
         <path d={`M${x} ${y0} ${right} L${x + w} ${y1} L${x} ${y1 - 2} Z`} fill="#000" opacity="0.16" />
         {/* Snow on the left of each tier and on a few tips */}
-        <path d={`M${x} ${y0 + 1} L${x - w * 0.62} ${y0 + (y1 - y0) * 0.62}`} stroke="#f4f7fc" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
+        {snow && <path d={`M${x} ${y0 + 1} L${x - w * 0.62} ${y0 + (y1 - y0) * 0.62}`} stroke="#f4f7fc" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />}
         {Array.from({ length: tips }, (_, j) =>
-          (j + seed + k) % 2 === 0 ? <ellipse key={j} cx={x - w + ((j + 0.15) * 2 * w) / tips} cy={y1 - 0.5} rx="2.6" ry="1.3" fill="#f4f7fc" /> : null,
+          snow && (j + seed + k) % 2 === 0 ? <ellipse key={j} cx={x - w + ((j + 0.15) * 2 * w) / tips} cy={y1 - 0.5} rx="2.6" ry="1.3" fill="#f4f7fc" /> : null,
         )}
       </g>,
     );
@@ -211,10 +211,10 @@ export function FirTree({ x, top, ground, half, tone, seed }: { x: number; top: 
       <rect x={x - 2} y={ground - 5} width="4" height="5" fill="#7a5030" />
       {out}
       {/* Price tag */}
-      <g transform={`translate(${x + half * 0.38} ${top + span * 0.58}) rotate(${seed % 2 ? 8 : -8})`}>
+      {tag && <g transform={`translate(${x + half * 0.38} ${top + span * 0.58}) rotate(${seed % 2 ? 8 : -8})`}>
         <line x1="0" y1="-5" x2="0" y2="0" stroke="#d9cfc0" strokeWidth="0.6" />
         <rect x="-4" y="0" width="8" height="5.5" rx="1" fill="#fff4dc" stroke="#c0392b" strokeWidth="0.6" />
-      </g>
+      </g>}
     </g>
   );
 }
