@@ -496,7 +496,7 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
             </select>
           </label>
           <ImagePicker day={day} label="Photo of our real tree (optional, shown at the end)" value={content.image} onChange={(image) => onChange({ ...content, image }, [ORNAMENTS_DONE])} />
-          <small>Players see the decorated tree for a few seconds, then hang the gold baubles, burlap bows, berries, straw stars and amber beads back in the same spots.</small>
+          <small>Players see the decorated tree for a few seconds, then hang the baubles, jute bows, red berries, straw stars and bell rings back in the same spots.</small>
           <FixedAnswer answers={answers} value={ORNAMENTS_DONE} content={content} onChange={onChange} />
         </>
       );

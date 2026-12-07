@@ -24,8 +24,8 @@ function makeTarget(hooks: number[]): Record<number, OrnamentKind> {
 }
 
 /**
- * Decorate our tree: look at how our tree is decorated (gold baubles, burlap bows, red
- * berries, straw stars, amber beads), then hang everything back in the same places.
+ * Decorate our tree: look at how our tree is decorated (baubles, jute bows, red
+ * berries, straw stars, rings of bells), then hang everything back in the same places.
  */
 export default function Ornaments({ day, content, solved }: GameProps) {
   const cfg = content.ornaments ?? {};
