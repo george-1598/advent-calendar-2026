@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type T
 import { MARKET_DONE, type GameProps } from './types';
 import { useGameSubmit } from './useSubmit';
 import { playChime, playClick, playSnap, playTink } from '../../lib/sound';
+import { FerrisWheel, MarketGround, MarketSky, Shopper, Snowfall } from './marketArt';
 
 const COLS = 7;
 const LANES = 5;
@@ -10,6 +11,7 @@ const CELL = 44;
 const TOP = 84; // sky above the market (Santa flies here)
 const W = COLS * CELL;
 const H = TOP + ROWS * CELL;
+const GEOM = { W, H, TOP, CELL, COLS, ROWS };
 
 /** Crowd speed (cells per second) and people per lane, by difficulty. */
 const LEVELS: Record<number, { speed: [number, number]; people: number }> = {
@@ -256,68 +258,13 @@ export default function Market({ day, content, solved }: GameProps) {
         role="img"
         aria-label="Christmas market crowd"
       >
-        <defs>
-          <linearGradient id="market-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0f1a33" />
-            <stop offset="1" stopColor="#2a3358" />
-          </linearGradient>
-        </defs>
-        <rect width={W} height={TOP + CELL} fill="url(#market-sky)" />
-        {/* Stars, the Ferris wheel and string lights */}
-        {[[20, 14], [70, 30], [130, 10], [200, 24], [290, 12], [250, 40]].map(([x, y]) => (
-          <circle key={`${x}${y}`} cx={x} cy={y} r="1.2" fill="#fff" opacity="0.8" />
-        ))}
-        <g className="market-wheel" transform={`translate(262 70)`}>
-          <circle r="52" fill="none" stroke="#c9d6f2" strokeWidth="2" opacity="0.8" />
-          <g transform={`rotate(${(w.t * 6) % 360})`}>
-            {Array.from({ length: 12 }, (_, i) => {
-              const a = (i / 12) * Math.PI * 2;
-              return (
-                <g key={i}>
-                  <line x1="0" y1="0" x2={Math.cos(a) * 52} y2={Math.sin(a) * 52} stroke="#c9d6f2" strokeWidth="0.8" opacity="0.6" />
-                  <circle cx={Math.cos(a) * 52} cy={Math.sin(a) * 52} r="3.4" fill={['#ff6b6b', '#ffd34d', '#6bc4ff', '#7be07b'][i % 4]} />
-                </g>
-              );
-            })}
-          </g>
-        </g>
-        <path d={`M0 ${TOP - 18} Q${W / 4} ${TOP - 4} ${W / 2} ${TOP - 18} T${W} ${TOP - 18}`} fill="none" stroke="#333" strokeWidth="0.8" />
-        {Array.from({ length: 15 }, (_, i) => (
-          <circle key={i} cx={10 + i * 20} cy={TOP - 14 + Math.sin(i * 1.3) * 3} r="2.2" fill={['#ffd34d', '#ff6b6b', '#6bc4ff'][i % 3]} className="market-bulb" style={{ animationDelay: `${i * 0.15}s` }} />
-        ))}
-
-        {/* Stalls along the top row */}
-        {Array.from({ length: COLS }, (_, c) => {
-          const x = c * CELL;
-          const isWine = c === 3;
-          return (
-            <g key={c}>
-              <rect x={x + 2} y={TOP + 6} width={CELL - 4} height={CELL - 6} fill={isWine ? '#8a4b28' : '#6e4a2c'} />
-              <path d={`M${x} ${TOP + 10} L${x + CELL / 2} ${TOP - 6} L${x + CELL} ${TOP + 10} Z`} fill="#f4f4f4" />
-              <rect x={x + 6} y={TOP + 16} width={CELL - 12} height="14" fill={isWine ? '#ffcf7a' : '#e8b86a'} opacity="0.9" />
-              {isWine && (
-                <>
-                  <Langos x={x + CELL / 2 - 8} y={TOP + 23} size={1.1} />
-                  <text x={x + CELL / 2 + 8} y={TOP + 27} textAnchor="middle" className="market-stall-sign">🍷</text>
-                </>
-              )}
-            </g>
-          );
-        })}
-        <text x={3.5 * CELL} y={TOP - 26} textAnchor="middle" className="market-stall-name">{stall}</text>
-
-        {/* The street: snowy cobbles */}
-        <rect y={TOP + CELL} width={W} height={LANES * CELL} fill="#5d5b63" />
-        {Array.from({ length: LANES + 1 }, (_, i) => (
-          <line key={i} x1="0" x2={W} y1={TOP + (i + 1) * CELL} y2={TOP + (i + 1) * CELL} stroke="#6d6b73" strokeDasharray="4 6" />
-        ))}
-        <rect y={TOP + (ROWS - 1) * CELL} width={W} height={CELL} fill="#e9eef5" />
-        {/* The start: a Christmas tree */}
-        <g transform={`translate(${W - 26} ${TOP + (ROWS - 1) * CELL + 4})`}>
-          <path d="M0 0 L14 30 H-14 Z" fill="#2f7a46" />
-          <rect x="-3" y="30" width="6" height="6" fill="#6b4423" />
-          <circle cx="0" cy="-1" r="2.5" fill="#ffd34d" />
-        </g>
+        <MarketSky g={GEOM} />
+        <FerrisWheel t={w.t} />
+        <MarketGround g={GEOM} wine={3} />
+        <text x={3.5 * CELL} y={TOP - 28} textAnchor="middle" className="market-stall-name">{stall}</text>
+        {/* Langoș and mulled wine on the counter */}
+        <Langos x={3 * CELL + CELL / 2 - 8} y={TOP + 25} size={1.1} />
+        <text x={3 * CELL + CELL / 2 + 9} y={TOP + 29} textAnchor="middle" className="market-stall-sign">🍷</text>
 
         {/* The crowd */}
         {w.people.map((p, i) => {
@@ -326,19 +273,8 @@ export default function Market({ day, content, solved }: GameProps) {
           const s = p.kid ? 0.72 : 1;
           const lane = w.lanes[p.lane];
           return (
-            <g key={i} transform={`translate(${x} ${y + (p.kid ? 6 : 0)}) scale(${s})`} className="market-person">
-              <ellipse cx="0" cy="17" rx="11" ry="3" fill="rgba(0,0,0,0.25)" />
-              <rect x="-9" y="-6" width="18" height="22" rx="7" fill={p.coat} />
-              {p.serbian && (
-                <g>
-                  <rect x="-9" y="-6" width="18" height="2.6" fill="#c6363c" />
-                  <rect x="-9" y="-3.4" width="18" height="2.6" fill="#0c4076" />
-                  <rect x="-9" y="-0.8" width="18" height="2.6" fill="#ffffff" />
-                </g>
-              )}
-              <circle cx={lookingUp ? 0 : lane.dir * 1.5} cy={lookingUp ? -12 : -11} r="6.5" fill={p.skin} />
-              <path d="M-6.5 -13 Q0 -22 6.5 -13 Z" fill={p.serbian ? '#c6363c' : p.hat} />
-              {lookingUp && <path d="M-2.5 -14 h1.5 M1 -14 h1.5" stroke="#222" strokeWidth="1.2" />}
+            <g key={i} transform={`translate(${x} ${y + (p.kid ? 6 : 0) - (lookingUp ? 0 : Math.abs(Math.sin(w.t * 9 + i)) * 1.2)}) scale(${s})`} className="market-person">
+              <Shopper coat={p.coat} hat={p.hat} skin={p.skin} serbian={p.serbian} lookingUp={lookingUp} dir={lane.dir} step={lookingUp ? 0 : w.t * 9 + i} />
             </g>
           );
         })}
@@ -359,11 +295,9 @@ export default function Market({ day, content, solved }: GameProps) {
         {/* You */}
         {state !== 'won' && (
           <g transform={`translate(${px} ${py})`} opacity={blink ? 0.35 : 1} className="market-you">
-            <circle r="17" fill="rgba(255,214,77,0.35)" />
-            <rect x="-9" y="-6" width="18" height="22" rx="7" fill="#fff" stroke="#e0b93a" strokeWidth="2" />
-            <circle cx="0" cy="-11" r="6.5" fill="#f1c9a5" />
-            <path d="M-6.5 -13 Q0 -23 6.5 -13 Z" fill="#c42a22" />
-            <circle cx="0" cy="-21" r="2" fill="#fff" />
+            <circle r="19" fill="rgba(255,214,77,0.28)" />
+            <circle r="19" fill="none" stroke="#ffd34d" strokeWidth="1.2" strokeDasharray="3 3" opacity="0.8" />
+            <Shopper coat="#f6f2ea" hat="#c42a22" skin="#f1c9a5" serbian={false} lookingUp={false} dir={0} step={0} />
             <Langos x={-15} y={4} size={0.8} />
             <text x="12" y="6" className="market-cup">🍷</text>
           </g>
@@ -372,10 +306,14 @@ export default function Market({ day, content, solved }: GameProps) {
         {/* Santa flying over */}
         {flying && (
           <g transform={`translate(${-60 + w.santaX * (W + 120)} ${28 + Math.sin(w.santaX * 12) * 4})`} className="market-santa">
+            {[0, 1, 2, 3, 4, 5].map((k) => (
+              <circle key={k} cx={-8 - k * 9} cy={-6 + Math.sin(w.t * 6 + k) * 3} r={1.8 - k * 0.25} fill="#ffe9a0" opacity={0.9 - k * 0.14} />
+            ))}
             <text x="0" y="0" className="market-sleigh">🦌🦌🛷</text>
             <text x="30" y="-10" className="market-santa-emoji">🎅</text>
           </g>
         )}
+        <Snowfall W={W} H={H} />
         {state === 'won' && (
           <g className="market-win">
             <rect x={W / 2 - 90} y={TOP + 2.6 * CELL} width="180" height="40" rx="20" fill="#fff" />

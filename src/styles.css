@@ -1998,7 +1998,7 @@ span.feed-photo { height: 140px; }
 .market { justify-items: center; min-width: 0; }
 .market-svg { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 14px; user-select: none; touch-action: none; }
 .market-stall-sign { font-size: 11px; }
-.market-stall-name { font-family: 'Caveat', cursive; font-size: 17px; font-weight: 700; fill: #ffd98a; }
+.market-stall-name { font-family: "Caveat", cursive; font-size: 17px; font-weight: 700; fill: #ffd98a; paint-order: stroke; stroke: #0b1030; stroke-width: 3px; stroke-linejoin: round; }
 .market-bulb { animation: lights-twinkle 1.6s ease-in-out infinite; }
 .market-bubble text { font-family: var(--font); font-size: 9px; font-weight: 600; fill: #2d2a26; }
 .market-bubble { animation: pop-in 0.25s var(--ease-out) both; }
@@ -2076,7 +2076,7 @@ span.feed-photo { height: 140px; }
 .treelot-tag { font-family: var(--font); font-size: 9px; font-weight: 700; fill: #fff; }
 .treelot-height { font-family: var(--font); font-size: 9px; font-weight: 700; fill: #2d2a26; }
 .treelot-tree { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.treelot-tree.is-picked path { filter: drop-shadow(0 0 4px #ffd34d) drop-shadow(0 0 2px #fff); }
+.treelot-tree.is-picked { filter: drop-shadow(0 0 4px #ffd34d) drop-shadow(0 0 2px #fff); }
 
 /* ---------- The jute bow ---------- */
 .bow { justify-items: center; min-width: 0; }
@@ -2118,3 +2118,8 @@ span.feed-photo { height: 140px; }
 .breakfast-flake { font-size: 11px; fill: #d9cfc0; }
 .breakfast-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: breakfast-flicker 0.9s ease-in-out infinite alternate; }
 @keyframes breakfast-flicker { from { transform: scale(1, 1); } to { transform: scale(0.85, 1.15); } }
+.mk-star { animation: lights-twinkle 2.4s ease-in-out infinite; }
+.mk-stall-icon { font-size: 9px; }
+.mk-snow { pointer-events: none; }
+.mk-snow circle { animation-name: mk-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
+@keyframes mk-fall { from { transform: translate(0, 0); } 50% { transform: translate(6px, calc(var(--fall) / 2)); } to { transform: translate(-2px, var(--fall)); } }

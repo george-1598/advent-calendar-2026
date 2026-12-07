@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { TREELOT_DONE, type GameProps } from './types';
 import { useGameSubmit } from './useSubmit';
 import { playChime, playClick, playSnap } from '../../lib/sound';
+import { FirTree, Hut, LotBackdrop, Seller } from './treelotArt';
+import { Snowfall } from './marketArt';
 
 const W = 360;
 const GROUND = 246;
@@ -135,53 +137,24 @@ export default function TreeLot({ day, content, solved }: GameProps) {
       </p>
 
       <svg viewBox={`0 0 ${W} 270`} className={dark ? 'treelot-svg is-closed' : 'treelot-svg'}>
-        <defs>
-          <linearGradient id="tl-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#1b2645" />
-            <stop offset="1" stopColor="#5b5d86" />
-          </linearGradient>
-        </defs>
-        <rect width={W} height="270" fill="url(#tl-sky)" />
-        {/* Shop hut with its sign and clock */}
-        <rect x="4" y="160" width="54" height="86" fill="#7a4b2a" />
-        <path d="M0 162 L31 136 L62 162 Z" fill="#f4f4f4" />
-        <rect x="9" y="168" width="44" height="16" rx="2" fill="#f3e3c0" />
-        <text x="31" y="179.5" textAnchor="middle" className="treelot-sign">BRAZI</text>
-        <rect x="12" y="190" width="38" height="16" rx="3" fill="#160c08" />
-        <text x="31" y="202" textAnchor="middle" className={left < 15 && state === 'shopping' ? 'treelot-clock is-late' : 'treelot-clock'}>{clock}</text>
-        {/* String lights */}
-        <path d={`M64 132 Q${W / 2} 150 ${W} 128`} fill="none" stroke="#333" strokeWidth="0.8" />
-        {Array.from({ length: 16 }, (_, i) => (
-          <circle key={i} cx={70 + i * 18} cy={136 + Math.sin((i / 15) * Math.PI) * 9} r="2.3" fill={['#ffd34d', '#ff6b6b', '#6bc4ff', '#7be07b'][i % 4]} className="market-bulb" style={{ animationDelay: `${i * 0.1}s` }} />
-        ))}
-        <rect y={GROUND} width={W} height={270 - GROUND} fill="#eef3f8" />
+        <LotBackdrop W={W} H={270} ground={GROUND} />
+        <Hut clock={clock} late={left < 15 && state === 'shopping'} />
 
         {/* The seller: 1.80 m, your measuring stick */}
         <g transform={`translate(80 ${GROUND})`}>
-          <rect x="-7" y={-SELLER * PX + 22} width="14" height={SELLER * PX - 46} rx="5" fill="#9c2a22" />
-          <rect x="-6" y="-24" width="5" height="24" fill="#2d2a26" />
-          <rect x="1" y="-24" width="5" height="24" fill="#2d2a26" />
-          <circle cx="0" cy={-SELLER * PX + 13} r="9" fill="#e5b98f" />
-          <path d={`M-9 ${-SELLER * PX + 11} Q0 ${-SELLER * PX - 4} 9 ${-SELLER * PX + 11} Z`} fill="#3a5a8a" />
-          <text x="0" y={-SELLER * PX - 8} textAnchor="middle" className="treelot-tag">1.80 m</text>
+          <Seller height={SELLER * PX} />
+          <rect x="-17" y={-SELLER * PX - 19} width="34" height="13" rx="6.5" fill="rgba(20,24,50,0.75)" />
+          <text x="0" y={-SELLER * PX - 9.5} textAnchor="middle" className="treelot-tag">1.80 m</text>
         </g>
 
         {/* The trees */}
         {lot.map((t, i) => {
           const top = GROUND - t.h * PX;
           const half = (t.w * PX) / 2;
-          const tiers = 4;
           return (
             <g key={i} className={pick === i ? 'treelot-tree is-picked' : 'treelot-tree'} onClick={() => state === 'shopping' && setPick(i)} role="button" aria-label={`Tree ${i + 1}`}>
               <rect x={t.x - half - 6} y={top - 10} width={half * 2 + 12} height={GROUND - top + 12} fill="transparent" />
-              <rect x={t.x - 3} y={GROUND - 14} width="6" height="14" fill="#6b4423" />
-              {Array.from({ length: tiers }, (_, k) => {
-                const y0 = top + ((GROUND - 12 - top) * k) / tiers;
-                const y1 = top + ((GROUND - 12 - top) * (k + 1.35)) / tiers;
-                const w = half * ((k + 1.2) / (tiers + 0.2));
-                return <path key={k} d={`M${t.x} ${y0} L${t.x + w} ${Math.min(y1, GROUND - 12)} L${t.x - w} ${Math.min(y1, GROUND - 12)} Z`} fill={t.tone} />;
-              })}
-              <path d={`M${t.x - half * 0.3} ${top + (GROUND - top) * 0.3} l${half * 0.25} -3 M${t.x + half * 0.1} ${top + (GROUND - top) * 0.55} l${half * 0.3} -3`} stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.8" />
+              <FirTree x={t.x} top={top} ground={GROUND} half={half} tone={t.tone} seed={i} />
               {measured.has(i) && (
                 <g>
                   <line x1={t.x + half + 4} x2={t.x + half + 4} y1={top} y2={GROUND} stroke="#ffd34d" strokeWidth="1" strokeDasharray="3 2" />
@@ -192,6 +165,7 @@ export default function TreeLot({ day, content, solved }: GameProps) {
             </g>
           );
         })}
+        <Snowfall W={W} H={270} />
         {dark && <rect width={W} height="270" fill="rgba(5,8,20,0.6)" />}
       </svg>
 
