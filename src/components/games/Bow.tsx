@@ -7,7 +7,7 @@ import { BowDefs, CraftTable, LivingRoom, Scissors } from './bowArt';
 const CX = 160;
 const CY = 104;
 const WRAPS = 6;
-const BOWS = 3; // bows to make for the tree
+const BOWS = 1; // bows to make for the tree
 const GROW = 85; // loop growth while holding, px per second
 /** By difficulty: the zone for the first loop (px), how close the second must match it (px),
  *  the scissor angle window (degrees), how fast the scissors swing, and mistakes allowed. */
@@ -59,7 +59,7 @@ export default function Bow({ day, content, solved }: GameProps) {
   const [totalMistakes, setTotalMistakes] = useState(0);
   const [failed, setFailed] = useState(false);
   /** The bows already finished (shown on the table, then on the tree). */
-  const [made, setMade] = useState<BowShape[]>(() => (solved ? [DONE_BOW, DONE_BOW, DONE_BOW] : []));
+  const [made, setMade] = useState<BowShape[]>(() => (solved ? Array.from({ length: BOWS }, () => DONE_BOW) : []));
   const bowNo = Math.min(BOWS - 1, made.length);
   const holding = useRef<number | null>(null);
   const cur = steps[step];
@@ -187,10 +187,10 @@ export default function Bow({ day, content, solved }: GameProps) {
     }
   };
 
-  const stars = totalMistakes === 0 ? 3 : totalMistakes <= 2 ? 2 : 1;
+  const stars = totalMistakes === 0 ? 3 : totalMistakes <= BOWS ? 2 : 1;
   const left = tol.mistakes - mistakes;
   const help = done
-    ? `All three bows are on the tree! ${'⭐'.repeat(stars)}`
+    ? `${BOWS > 1 ? 'All the bows are' : 'Your bow is'} on the tree! ${'⭐'.repeat(stars)}`
     : cur.kind === 'loop'
       ? cur.side === -1
         ? 'Left loop: hold to pull the ribbon, let go inside the dotted zone'
@@ -199,7 +199,8 @@ export default function Bow({ day, content, solved }: GameProps) {
         ? `Tap to wrap the twine round the middle · ${wraps}/${WRAPS}`
         : `Snip the ${cur.side === -1 ? 'left' : 'right'} tail: tap when the scissors line up with the mark`;
 
-  const helpLine = done ? help : failed ? `Bow ${bowNo + 1} of ${BOWS}` : `Bow ${bowNo + 1} of ${BOWS} · ${help} · ${left} mistake${left === 1 ? '' : 's'} left`;
+  const which = BOWS > 1 ? `Bow ${bowNo + 1} of ${BOWS} · ` : '';
+  const helpLine = done ? help : failed ? `${which}Too many mistakes this time` : `${which}${help} · ${left} mistake${left === 1 ? '' : 's'} left`;
 
   // Ghost guide for the loop being made.
   const guide = cur?.kind === 'loop' ? target(cur.tier, cur.side) : null;
