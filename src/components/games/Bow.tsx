@@ -7,9 +7,14 @@ import { BowDefs, CraftTable, LivingRoom, Scissors } from './bowArt';
 const CX = 160;
 const CY = 104;
 const WRAPS = 6;
-const GROW = 62; // loop growth while holding, px per second
-/** How close a loop must match its partner (px), and the scissor angle window (degrees), by difficulty. */
-const TOL: Record<number, { loop: number; cut: number }> = { 1: { loop: 10, cut: 13 }, 2: { loop: 6, cut: 8 }, 3: { loop: 3.5, cut: 5 } };
+const GROW = 85; // loop growth while holding, px per second
+/** By difficulty: the zone for the first loop (px), how close the second must match it (px),
+ *  the scissor angle window (degrees), how fast the scissors swing, and mistakes allowed. */
+const LEVELS: Record<number, { zone: [number, number]; loop: number; cut: number; swing: number; mistakes: number }> = {
+  1: { zone: [60, 84], loop: 7, cut: 9, swing: 360, mistakes: 4 },
+  2: { zone: [65, 79], loop: 4.5, cut: 6, swing: 290, mistakes: 3 },
+  3: { zone: [68, 75], loop: 3, cut: 4, swing: 230, mistakes: 2 },
+};
 
 type Step = { kind: 'loop'; side: -1 | 1; tier: 0 | 1 } | { kind: 'wrap' } | { kind: 'cut'; side: -1 | 1 };
 
@@ -28,13 +33,11 @@ const loopPath = (side: -1 | 1, len: number, tier: number) => {
  */
 export default function Bow({ day, content, solved }: GameProps) {
   const cfg = content.bow ?? {};
-  const tol = TOL[cfg.difficulty ?? 2] ?? TOL[2];
-  const four = (cfg.loops ?? 4) >= 4;
+  const tol = LEVELS[cfg.difficulty ?? 2] ?? LEVELS[2];
   const message = cfg.message?.trim() || '';
   const steps: Step[] = [
     { kind: 'loop', side: -1, tier: 0 },
     { kind: 'loop', side: 1, tier: 0 },
-    ...(four ? ([{ kind: 'loop', side: -1, tier: 1 }, { kind: 'loop', side: 1, tier: 1 }] as Step[]) : []),
     { kind: 'wrap' },
     { kind: 'cut', side: -1 },
     { kind: 'cut', side: 1 },
@@ -44,7 +47,7 @@ export default function Bow({ day, content, solved }: GameProps) {
   const runRef = useRef(run);
   runRef.current = run;
   const [step, setStep] = useState(solved ? steps.length : 0);
-  const [loops, setLoops] = useState<number[][]>(() => (solved ? [[70, 70], four ? [40, 40] : [0, 0]] : [[0, 0], [0, 0]])); // [tier][side 0=left,1=right]
+  const [loops, setLoops] = useState<number[][]>(() => (solved ? [[72, 72], [0, 0]] : [[0, 0], [0, 0]])); // [tier][side 0=left,1=right]
   const [pulling, setPulling] = useState(0);
   const [wraps, setWraps] = useState(solved ? WRAPS : 0);
   const [cuts, setCuts] = useState<[boolean, boolean]>(solved ? [true, true] : [false, false]);
@@ -52,6 +55,7 @@ export default function Bow({ day, content, solved }: GameProps) {
   const [angle, setAngle] = useState(0);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [failed, setFailed] = useState(false);
   const holding = useRef<number | null>(null);
   const cur = steps[step];
   const done = step >= steps.length;
@@ -73,20 +77,43 @@ export default function Bow({ day, content, solved }: GameProps) {
   useEffect(() => {
     if (cur?.kind !== 'cut') return;
     const start = Date.now();
-    const id = window.setInterval(() => setAngle(Math.sin((Date.now() - start) / 420) * 70), 30);
+    const id = window.setInterval(() => setAngle(Math.sin((Date.now() - start) / tol.swing) * 70), 30);
     return () => window.clearInterval(id);
-  }, [cur?.kind, step]);
+  }, [cur?.kind, step, tol.swing]);
 
   const target = (tier: number, side: -1 | 1): [number, number] => {
     if (side === 1) {
       const partner = loops[tier][0];
       return [partner - tol.loop, partner + tol.loop];
     }
-    return tier === 0 ? [58, 86] : [32, 48];
+    return tier === 0 ? tol.zone : [32, 48];
+  };
+
+  /** Counts a mistake; too many and the ribbon is ruined (a wrong try). Returns true if so. */
+  const miss = () => {
+    const m = mistakes + 1;
+    setMistakes(m);
+    if (m > tol.mistakes) {
+      setFailed(true);
+      setNote({ ok: false, text: 'The ribbon is all frayed and crumpled… start a new one!' });
+      void runRef.current('bow frayed'); // counts as a wrong try
+      return true;
+    }
+    return false;
+  };
+  const restart = () => {
+    setStep(0);
+    setLoops([[0, 0], [0, 0]]);
+    setWraps(0);
+    setCuts([false, false]);
+    setTails([62, 62]);
+    setMistakes(0);
+    setFailed(false);
+    setNote(null);
   };
 
   const holdStart = () => {
-    if (cur?.kind !== 'loop') return;
+    if (cur?.kind !== 'loop' || failed) return;
     setNote(null);
     holding.current = Date.now();
     setPulling(0.01);
@@ -104,13 +131,13 @@ export default function Bow({ day, content, solved }: GameProps) {
       setStep(step + 1);
     } else {
       playSnap();
-      setMistakes((m) => m + 1);
+      if (miss()) return;
       setNote({ ok: false, text: len < lo ? 'Too small, it flopped. Pull a bit longer!' : cur.side === 1 ? 'Too big for its partner. Try again!' : 'Too big, the ribbon slipped. Try again!' });
     }
   };
 
   const wrap = () => {
-    if (cur?.kind !== 'wrap') return;
+    if (cur?.kind !== 'wrap' || failed) return;
     const n = wraps + 1;
     setWraps(n);
     playTink(1 + n * 0.08, 0.05);
@@ -121,7 +148,7 @@ export default function Bow({ day, content, solved }: GameProps) {
   };
 
   const cut = () => {
-    if (cur?.kind !== 'cut') return;
+    if (cur?.kind !== 'cut' || failed) return;
     const i = cur.side === -1 ? 0 : 1;
     const want = cur.side === -1 ? -45 : 45;
     if (Math.abs(angle - want) <= tol.cut) {
@@ -137,22 +164,25 @@ export default function Bow({ day, content, solved }: GameProps) {
       } else setStep(step + 1);
     } else {
       playClick();
-      setMistakes((m) => m + 1);
+      if (miss()) return;
       setTails((t) => (i === 0 ? [Math.max(40, t[0] - 5), t[1]] : [t[0], Math.max(40, t[1] - 5)]));
       setNote({ ok: false, text: 'Wonky cut! Snip again when the scissors line up with the mark.' });
     }
   };
 
-  const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+  const stars = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
+  const left = tol.mistakes - mistakes;
   const help = done
     ? `Your bow is on the tree! ${'⭐'.repeat(stars)}`
     : cur.kind === 'loop'
       ? cur.side === -1
-        ? `Loop ${cur.tier === 0 ? 1 : 3}: hold to pull the ribbon, let go inside the dotted zone`
-        : `Loop ${cur.tier === 0 ? 2 : 4}: match the loop on the left`
+        ? 'Left loop: hold to pull the ribbon, let go inside the dotted zone'
+        : 'Right loop: make it exactly as big as the left one'
       : cur.kind === 'wrap'
         ? `Tap to wrap the twine round the middle · ${wraps}/${WRAPS}`
         : `Snip the ${cur.side === -1 ? 'left' : 'right'} tail: tap when the scissors line up with the mark`;
+
+  const helpLine = done || failed ? help : `${help} · ${left} mistake${left === 1 ? '' : 's'} left`;
 
   // Ghost guide for the loop being made.
   const guide = cur?.kind === 'loop' ? target(cur.tier, cur.side) : null;
@@ -168,7 +198,7 @@ export default function Bow({ day, content, solved }: GameProps) {
   return (
     <div className="game bow">
       {content.prompt && <p className="day-prompt">{content.prompt}</p>}
-      <p className="game-help">{help}</p>
+      <p className="game-help">{helpLine}</p>
       <svg viewBox="0 0 320 250" className={done ? 'bow-svg is-done' : 'bow-svg'} onPointerDown={holdStart} onPointerUp={holdEnd} onPointerLeave={holdEnd}>
         <BowDefs />
         {done ? <LivingRoom /> : <CraftTable />}
@@ -177,7 +207,7 @@ export default function Bow({ day, content, solved }: GameProps) {
           <g transform={done ? 'translate(80 18) scale(0.5)' : `translate(${CX} ${CY}) scale(1.35) translate(${-CX} ${-CY + 6})`}>
             {/* Tails */}
             {([-1, 1] as const).map((side, i) =>
-              step >= (four ? 4 : 2) || done ? (
+              step >= 2 || done ? (
                 <g key={side}>
                   <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute)" stroke="#8d6c3c" strokeWidth="1.2" strokeDasharray="2 0.8" />
                   <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute-shade)" />
@@ -241,7 +271,12 @@ export default function Bow({ day, content, solved }: GameProps) {
       </svg>
 
       {note && !done && <p className={note.ok ? 'form-info' : 'form-error'}>{note.text}</p>}
-      {!done && cur.kind === 'loop' && (
+      {failed && (
+        <button type="button" className="game-primary" onClick={restart}>
+          🎀 Start a new ribbon
+        </button>
+      )}
+      {!done && !failed && cur.kind === 'loop' && (
         <button
           type="button"
           className="game-primary bow-hold"
@@ -253,12 +288,12 @@ export default function Bow({ day, content, solved }: GameProps) {
           ✋ Hold to pull the ribbon
         </button>
       )}
-      {!done && cur.kind === 'wrap' && (
+      {!done && !failed && cur.kind === 'wrap' && (
         <button type="button" className="game-primary" onClick={wrap}>
           🧵 Wrap
         </button>
       )}
-      {!done && cur.kind === 'cut' && (
+      {!done && !failed && cur.kind === 'cut' && (
         <button type="button" className="game-primary" onClick={cut}>
           ✂️ Snip!
         </button>

@@ -521,25 +521,18 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
         <>
           {prompt('Text (optional)', 'e.g. Remember the jute bow we made for the tree? Make one again! 🎀', 2)}
           <label>
-            <span>Loops</span>
-            <select value={(c.loops ?? 4) >= 4 ? 4 : 2} onChange={(e) => set({ loops: Number(e.target.value) })}>
-              <option value={2}>2 loops (simple bow)</option>
-              <option value={4}>4 loops (double bow)</option>
-            </select>
-          </label>
-          <label>
             <span>Difficulty</span>
             <select value={c.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
-              <option value={1}>Easy</option>
-              <option value={2}>Medium</option>
-              <option value={3}>Hard (loops must match closely, precise snips)</option>
+              <option value={1}>Easy (4 mistakes allowed)</option>
+              <option value={2}>Medium (3 mistakes allowed)</option>
+              <option value={3}>Hard (2 mistakes, loops must match closely, fast scissors)</option>
             </select>
           </label>
           <label>
             <span>Message on the gift tag (optional)</span>
             <input value={c.message ?? ''} maxLength={16} placeholder="Made by us ❤️" onChange={(e) => set({ message: e.target.value })} />
           </label>
-          <small>Mistakes don’t fail the day: a floppy loop or wonky cut is just redone, and the bow gets 1–3 stars.</small>
+          <small>A simple two-loop bow. A floppy loop or wonky cut is redone, but too many mistakes ruin the ribbon and count as a wrong try.</small>
           <FixedAnswer answers={answers} value={BOW_DONE} content={content} onChange={onChange} />
         </>
       );

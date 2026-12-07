@@ -370,7 +370,7 @@ export const TEMPLATES: QuestTemplate[] = [
     label: '🎀 The jute bow',
     title: 'Our jute bow',
     kind: 'bow',
-    content: { prompt: 'Remember the jute bow we made for the tree? Make one again! 🎀', bow: { loops: 4, difficulty: 2, message: 'Made by us ❤️' } },
+    content: { prompt: 'Remember the jute bow we made for the tree? Make one again! 🎀', bow: { difficulty: 2, message: 'Made by us ❤️' } },
     answers: [BOW_DONE],
   },
   {

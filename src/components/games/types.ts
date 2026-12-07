@@ -150,7 +150,7 @@ export interface GameContent {
   bottles?: { items?: import('./Bottles').BottleItem[]; mistakes?: number };
   /** treelot: ceiling height and star (metres), seconds until the shop closes, difficulty (1–3) */
   treelot?: { ceiling?: number; topper?: number; seconds?: number; difficulty?: number };
-  /** bow: 2 or 4 loops, difficulty (1–3), the message on the gift tag */
+  /** bow: difficulty (1–3), the message on the gift tag (`loops` is ignored: always a simple bow) */
   bow?: { loops?: number; difficulty?: number; message?: string };
   /** breakfast: the topics (talked about or not), mistakes allowed (0–2), say how many came up */
   breakfast?: { topics?: import('./Breakfast').BreakfastTopic[]; mistakes?: number; showCount?: boolean };
