@@ -353,7 +353,7 @@ export const TEMPLATES: QuestTemplate[] = [
     label: '📻 Find the station: night drive',
     title: 'Night drive',
     kind: 'radio',
-    content: { prompt: 'Night drive home… the driver wants folk music! Find the station 📻', radio: { name: 'Europa FM', freq: 103.2, names: true, captions: true, songTitle: 'Într-o nu știu care seară' } },
+    content: { prompt: 'Night drive home… find our station 📻', radio: { name: 'Europa FM', freq: 103.2, names: true, captions: true, songTitle: 'Într-o nu știu care seară' } },
     answers: [RADIO_DONE],
   },
   {

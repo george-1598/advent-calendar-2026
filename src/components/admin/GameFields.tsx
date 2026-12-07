@@ -580,7 +580,7 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
       const set = (patch: Partial<NonNullable<GameContent['radio']>>) => onChange({ ...content, radio: { ...c, ...patch } }, [RADIO_DONE]);
       return (
         <>
-          {prompt('Text (optional)', 'e.g. Night drive home… the driver wants folk music! Find the station 📻', 2)}
+          {prompt('Text (optional)', 'e.g. Night drive home… find our station 📻', 2)}
           <div className="admin-hl-words">
             <label>
               <span>Station name</span>

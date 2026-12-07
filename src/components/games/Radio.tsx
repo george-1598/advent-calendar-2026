@@ -129,7 +129,7 @@ export default function Radio({ day, content, solved }: GameProps) {
       setFeedback(
         !tuned
           ? 'That’s just static… keep turning.'
-          : `Nope, that’s ${captionOf(tuned).replace(/^\S+ /, '')}. The driver wants folk!`,
+          : `Nope, that’s ${captionOf(tuned).replace(/^\S+ /, '')}. Not our station!`,
       );
       if (tuned) await run(`station ${fmt(freq)}`); // a wrong station counts as a wrong try
       return;
@@ -149,7 +149,7 @@ export default function Radio({ day, content, solved }: GameProps) {
         {done
           ? `${name} it is! The whole car is singing along 🎶`
           : on
-            ? `Turn the dial to find the folk station${showNames ? ` (${name})` : ''}, then keep it.`
+            ? 'Turn the dial to find our station, then keep it.'
             : 'Turn the radio on (sound on!) 🔊'}
       </p>
 
