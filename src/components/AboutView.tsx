@@ -23,7 +23,7 @@ const SECTIONS: Section[] = [
     body: [
       'Each door holds a riddle, puzzle or mini-game: wordles, maps, photo hunts, codes, mysteries and more.',
       'Answers ignore capitals, accents and spaces. After 3, 6 and 9 wrong tries, hints unlock.',
-      'Really stuck? After 10 wrong tries you can give up: you’ll see the answer and your gift, with a grey badge.',
+      'Really stuck? Keep going: there’s no giving up, but the hints will get you there.',
     ],
   },
   {

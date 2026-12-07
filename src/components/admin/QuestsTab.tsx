@@ -441,7 +441,6 @@ function QuestEditor({
           placeholder={ph(def.hint, 'Hint 1 (after 3 wrong tries)\nHint 2 (after 6)\nHint 3 (after 9)')}
         />
         {form.hint.split('\n').filter((l) => l.trim()).length > 3 && <small className="admin-warn-text">Only the first 3 lines are used.</small>}
-        <small>After 10 wrong tries players can also give up: they see the answer and the gift, with a grey badge.</small>
       </label>
       <p className="admin-tip">
         💡 Write <code>{'{name}'}</code> anywhere (title, question, gift, hints) and each player sees their own first name.
