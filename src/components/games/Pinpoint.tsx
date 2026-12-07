@@ -43,6 +43,11 @@ export default function Pinpoint({ day, content, solved, step }: GameProps) {
           );
         })}
       </ol>
+      {(solved || won) && content.pinpoint?.why?.trim() && (
+        <p className="pin-why">
+          <span aria-hidden="true">💡</span> {content.pinpoint.why.trim()}
+        </p>
+      )}
       {wrong.length > 0 && !(solved || won) && (
         <ul className="pin-guesses" aria-label="Wrong guesses">
           {wrong.map((g, i) => (

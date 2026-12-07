@@ -436,7 +436,7 @@ export const TEMPLATES: QuestTemplate[] = [
     label: '🔗 Common thread',
     title: 'Common thread',
     kind: 'pinpoint',
-    content: { prompt: 'What do these words have in common? 🔗', pinpoint: { words: ['Needles', 'Lights', 'Star', 'Angel', 'Presents'] } },
+    content: { prompt: 'What do these words have in common? 🔗', pinpoint: { words: ['Needles', 'Lights', 'Star', 'Angel', 'Presents'], why: 'Everything you find on (or under) a Christmas tree 🎄' } },
     answers: ['Christmas tree', 'tree'],
   },
   {

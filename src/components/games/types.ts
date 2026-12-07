@@ -168,8 +168,8 @@ export interface GameContent {
   oranges?: { difficulty?: number };
   /** ornaments: difficulty (1–3); `image` (optional) is a photo of the real tree shown at the end */
   ornaments?: { difficulty?: number };
-  /** pinpoint: up to five clue words, revealed one per wrong guess */
-  pinpoint?: { words?: string[] };
+  /** pinpoint: up to five clue words, revealed one per wrong guess; `why` is shown once solved */
+  pinpoint?: { words?: string[]; why?: string };
   /** procrastinate: the big task, its small steps (2–6), difficulty (1–3) */
   procrastinate?: { task?: string; steps?: string[]; difficulty?: number };
   /** chain: the games, in order */

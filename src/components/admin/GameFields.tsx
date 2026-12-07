@@ -508,8 +508,12 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
           {prompt('Text (optional)', 'e.g. What do these words have in common? 🔗', 2)}
           <label>
             <span>Clue words (one per line, 2 to 5, hardest first)</span>
-            <textarea rows={5} value={words.join('\n')} onChange={(e) => setContent({ pinpoint: { words: e.target.value.split('\n').slice(0, 5) } })} placeholder={'Needles\nLights\nStar\nAngel\nPresents'} />
+            <textarea rows={5} value={words.join('\n')} onChange={(e) => setContent({ pinpoint: { ...content.pinpoint, words: e.target.value.split('\n').slice(0, 5) } })} placeholder={'Needles\nLights\nStar\nAngel\nPresents'} />
             <small>Players see the first word; each wrong guess turns over the next one. Start vague, end obvious.</small>
+          </label>
+          <label>
+            <span>Why these words? (optional, shown once solved)</span>
+            <textarea rows={2} value={content.pinpoint?.why ?? ''} onChange={(e) => setContent({ pinpoint: { ...content.pinpoint, why: e.target.value } })} placeholder="I chose this word because it’s a prefix for words like …" />
           </label>
           {answerList('Accepted answers (the link)', 'e.g. Christmas tree\nTree')}
         </>

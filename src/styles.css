@@ -2254,3 +2254,4 @@ span.feed-photo { height: 140px; }
 .procras-hold { min-width: 170px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 .procras-hold.is-held { transform: scale(0.97); filter: brightness(1.1); }
 .procras-nudge { animation: oranges-ding 0.5s ease-in-out infinite alternate; border-color: #c9a23a; background: #fff3d1; }
+.pin-why { margin: 0 auto; max-width: 340px; padding: 12px 14px; border-radius: 12px; background: #fff6dc; border: 1.5px solid #ecd590; color: #4a3f22; font-size: 15px; line-height: 1.45; animation: chain-rise 0.5s 0.2s var(--ease-out) both; }
