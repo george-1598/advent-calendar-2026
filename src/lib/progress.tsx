@@ -67,7 +67,7 @@ interface ProgressState {
   refreshNotes: () => void;
 }
 
-const ProgressContext = createContext<ProgressState | null>(null);
+export const ProgressContext = createContext<ProgressState | null>(null);
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const { session } = useAuth();

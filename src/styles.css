@@ -2132,3 +2132,15 @@ span.feed-photo { height: 140px; }
 .nicolae-treats { animation: pop-in 0.35s var(--ease-out) both; }
 .nicolae-note text { font-family: 'Caveat', cursive; font-size: 18px; font-weight: 700; fill: #b3202a; }
 .nicolae-note { animation: chain-rise 0.5s 0.3s var(--ease-out) both; }
+
+/* ---- Admin preview mode ---- */
+.practice-bar { display: grid; gap: 8px; margin-bottom: 14px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--teal); background: rgba(46, 139, 139, 0.06); }
+.practice-head { margin: 0; font-size: 13px; color: #3a4a4a; }
+.practice-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.practice-steps button { padding: 6px 10px; border-radius: 999px; border: 1.5px solid #d9cfc0; background: #fff; font-size: 13px; font-weight: 600; color: #4a3a2a; }
+.practice-steps button.is-on { border-color: var(--day); background: var(--day); color: #fff; }
+.practice-actions { display: flex; flex-wrap: wrap; gap: 14px; }
+.practice-tries { margin: 10px 0 0; font-size: 13px; color: #8a6a5a; text-align: center; }
+.practice-off { margin: 0 0 10px; font-size: 13px; color: #6a5a4a; text-align: center; }
+.admin-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.admin-example { padding: 2px 9px; border-radius: 999px; border: 1px solid var(--teal); background: transparent; color: var(--teal); font-size: 12px; font-weight: 600; cursor: pointer; }

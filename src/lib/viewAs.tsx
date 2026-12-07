@@ -21,7 +21,7 @@ interface ViewAsState {
 }
 
 const STORE_KEY = 'advent-view-as';
-const ViewAsContext = createContext<ViewAsState>({ viewAs: null, start: () => {}, stop: () => {}, freshRev: 0, startFresh: () => {} });
+export const ViewAsContext = createContext<ViewAsState>({ viewAs: null, start: () => {}, stop: () => {}, freshRev: 0, startFresh: () => {} });
 
 function load(): ViewAsPlayer | null {
   try {

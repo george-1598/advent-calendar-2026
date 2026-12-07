@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import Game from './games/Game';
-import type { GameContent } from './games/types';
+import { GAME_KINDS, type GameContent } from './games/types';
 import { supabase } from '../lib/supabase';
 import { useProgress } from '../lib/progress';
 import { calendarLabel, useCalendars } from '../lib/calendars';
@@ -16,6 +16,9 @@ import { MemoryBox } from './Memories';
 import DoorOpening, { doorSeen } from './DoorOpening';
 import DayRecap from './DayRecap';
 import { useViewAs } from '../lib/viewAs';
+import { PracticeProvider, clearPracticeBoards, practiceStart, usePracticeAvailable } from '../lib/practice';
+import { useAuth } from '../lib/auth';
+import type { DayProgress } from '../lib/progress';
 
 interface Quest {
   day: number;
@@ -79,6 +82,23 @@ export default function DayPage({ day, code }: { day: number; code?: string }) {
     };
   }, [day, canOpen, calendarId, viewAsId]);
 
+  // Admin preview mode (opened with "Preview (as you)"): play any step, nothing is saved.
+  const { profile } = useAuth();
+  const practiceOk = usePracticeAvailable(openedFromEditor());
+  const [practiceOn, setPracticeOn] = useState(true);
+  const practicing = practiceOk && practiceOn;
+  const [practice, setPractice] = useState<DayProgress>(() => practiceStart(day));
+  const [practiceRun, setPracticeRun] = useState(0);
+  const restartPractice = useCallback(
+    (step = 0) => {
+      clearPracticeBoards(profile?.id);
+      setPractice(practiceStart(day, step));
+      setPracticeRun((n) => n + 1);
+    },
+    [day, profile?.id],
+  );
+  useEffect(() => restartPractice(0), [restartPractice]);
+
   const prev = day > 1 && (isUnlocked(day - 1, now) || canPeek) ? day - 1 : null;
   const next = day < TOTAL_DAYS && (isUnlocked(day + 1, now) || canPeek) ? day + 1 : null;
 
@@ -137,7 +157,53 @@ export default function DayPage({ day, code }: { day: number; code?: string }) {
           </div>
         )}
 
-        {canOpen && quest && (
+        {canOpen && quest && practiceOk && !practiceOn && (
+          <p className="practice-off">
+            Showing your real progress.{' '}
+            <button type="button" className="admin-link" onClick={() => setPracticeOn(true)}>
+              Back to preview mode
+            </button>
+          </p>
+        )}
+
+        {canOpen && quest && practicing && (
+          <div className="day-card">
+            <PracticeBar
+              steps={quest.kind === 'chain' ? (quest.content.parts ?? []).map((p) => p.kind) : null}
+              step={practice.chain_step ?? 0}
+              solved={Boolean(practice.solved_at)}
+              onStep={restartPractice}
+              onExit={() => setPracticeOn(false)}
+            />
+            <PracticeProvider day={day} progress={practice} onProgress={setPractice}>
+              <ErrorBoundary key={`practice-${day}-${practiceRun}`} fallback={<p className="game-crash">🛠️ This game hit a snag. Try “Start over”.</p>}>
+                <Game
+                  key={`practice-${calendarId}-${day}-${quest.kind}-${practiceRun}`}
+                  kind={quest.kind}
+                  day={day}
+                  content={quest.content ?? {}}
+                  solved={Boolean(practice.solved_at)}
+                  code={code}
+                />
+              </ErrorBoundary>
+            </PracticeProvider>
+            {practice.solved_at ? (
+              <div className="day-reward">
+                <div className="day-reward-badge">
+                  <span className="day-reward-icon" aria-label="Today’s badge">
+                    {badgeIcon(day)}
+                  </span>
+                </div>
+                <span className="day-reward-kicker">Solved (preview, not saved). The surprise players get:</span>
+                <p className="day-reward-text">{practice.reward}</p>
+              </div>
+            ) : (
+              practice.attempts > 0 && <p className="practice-tries">Wrong tries in this preview: {practice.attempts}</p>
+            )}
+          </div>
+        )}
+
+        {canOpen && quest && !practicing && (
           <div className="day-card">
             {!solved && <DayHints day={day} />}
             <ErrorBoundary
@@ -191,5 +257,46 @@ export default function DayPage({ day, code }: { day: number; code?: string }) {
         {next ? <button onClick={() => openDayPage(next)}>Day {next} →</button> : <span />}
       </nav>
     </article>
+  );
+}
+
+/** The admin preview bar: jump to any step of a chain, start over, or leave preview mode. */
+function PracticeBar({
+  steps,
+  step,
+  solved,
+  onStep,
+  onExit,
+}: {
+  steps: string[] | null;
+  step: number;
+  solved: boolean;
+  onStep: (step: number) => void;
+  onExit: () => void;
+}) {
+  const label = (k: string) => GAME_KINDS.find((g) => g.id === k)?.label.split(' (')[0] ?? k;
+  return (
+    <div className="practice-bar">
+      <p className="practice-head">
+        <strong>🛠️ Preview mode</strong> · nothing you do here is saved
+      </p>
+      {steps && steps.length > 0 && (
+        <div className="practice-steps" role="group" aria-label="Jump to a step">
+          {steps.map((k, i) => (
+            <button key={i} type="button" className={i === step && !solved ? 'is-on' : ''} onClick={() => onStep(i)}>
+              {i + 1}. {label(k)}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="practice-actions">
+        <button type="button" className="admin-link" onClick={() => onStep(0)}>
+          ↺ Start over
+        </button>
+        <button type="button" className="admin-link" onClick={onExit}>
+          Show my real progress
+        </button>
+      </div>
+    </div>
   );
 }

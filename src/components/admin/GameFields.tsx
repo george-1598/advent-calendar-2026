@@ -208,12 +208,23 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
 
 export default function GameFields({ day, kind, content, answers, onChange }: Props) {
   const setContent = (patch: Partial<GameContent>) => onChange({ ...content, ...patch }, answers);
-  const prompt = (label: string, placeholder: string, rows = 3) => (
-    <label>
-      <span>{label}</span>
-      <textarea rows={rows} value={content.prompt ?? ''} onChange={(e) => setContent({ prompt: e.target.value })} placeholder={placeholder} />
-    </label>
-  );
+  const prompt = (label: string, placeholder: string, rows = 3) => {
+    // Only real examples ("e.g. …"), not instructions like "What the player sees".
+    const example = /^e\.g\./.test(placeholder) ? placeholder.replace(/^e\.g\.\s*/, '') : '';
+    return (
+      <label>
+        <span className="admin-label-row">
+          {label}
+          {!content.prompt?.trim() && example && (
+            <button type="button" className="admin-example" onClick={(e) => (e.preventDefault(), setContent({ prompt: example }))}>
+              ✨ Use the example
+            </button>
+          )}
+        </span>
+        <textarea rows={rows} value={content.prompt ?? ''} onChange={(e) => setContent({ prompt: e.target.value })} placeholder={placeholder} />
+      </label>
+    );
+  };
   const answerList = (label: string, placeholder: string) => (
     <label>
       <span>{label}</span>
