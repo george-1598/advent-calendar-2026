@@ -2115,3 +2115,6 @@ span.feed-photo { height: 140px; }
 .admin-topic > :nth-child(n + 3) { grid-column: 1 / -1; }
 .admin-topic-emoji { text-align: center; font-size: 18px; }
 .admin-bottle-kind button.is-on.is-no { border-color: #c0392b; background: #fbeceb; color: #8e2a20; }
+.breakfast-flake { font-size: 11px; fill: #d9cfc0; }
+.breakfast-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: breakfast-flicker 0.9s ease-in-out infinite alternate; }
+@keyframes breakfast-flicker { from { transform: scale(1, 1); } to { transform: scale(0.85, 1.15); } }

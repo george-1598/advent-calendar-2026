@@ -238,12 +238,12 @@ export default function Market({ day, content, solved }: GameProps) {
       {content.prompt && <p className="day-prompt">{content.prompt}</p>}
       <p className="game-help">
         {state === 'won'
-          ? `Noroc! You made it to the ${stall} stall 🍷`
+          ? `Noroc! Langoș and mulled wine from the ${stall} stall 🍷`
           : state === 'lost'
-            ? 'Too many bumps! The wine got spilled 🍷💦'
+            ? 'Too many bumps! The wine spilled all over the langoș 🍷💦'
             : state === 'ready'
-              ? `Get through the crowd to the ${stall} stall${trips > 1 ? ` ${trips} times` : ''}. Wait for Santa: when he flies over, everyone stops to look!`
-              : `${'❤️'.repeat(w.lives)}${'🤍'.repeat(Math.max(0, 3 - w.lives))} · 🍷 ${w.done}/${trips}${lookingUp ? ' · Everyone’s looking at Santa, go!' : ''}`}
+              ? `Get through the crowd to the ${stall} stall for langoș and mulled wine${trips > 1 ? ` (${trips} trips)` : ''}. Wait for Santa: when he flies over, everyone stops to look!`
+              : `${'❤️'.repeat(w.lives)}${'🤍'.repeat(Math.max(0, 3 - w.lives))} · langoș & 🍷 ${w.done}/${trips}${lookingUp ? ' · Everyone’s looking at Santa, go!' : ''}`}
       </p>
 
       <svg
@@ -295,7 +295,12 @@ export default function Market({ day, content, solved }: GameProps) {
               <rect x={x + 2} y={TOP + 6} width={CELL - 4} height={CELL - 6} fill={isWine ? '#8a4b28' : '#6e4a2c'} />
               <path d={`M${x} ${TOP + 10} L${x + CELL / 2} ${TOP - 6} L${x + CELL} ${TOP + 10} Z`} fill="#f4f4f4" />
               <rect x={x + 6} y={TOP + 16} width={CELL - 12} height="14" fill={isWine ? '#ffcf7a' : '#e8b86a'} opacity="0.9" />
-              {isWine && <text x={x + CELL / 2} y={TOP + 26} textAnchor="middle" className="market-stall-sign">🍷</text>}
+              {isWine && (
+                <>
+                  <Langos x={x + CELL / 2 - 8} y={TOP + 23} size={1.1} />
+                  <text x={x + CELL / 2 + 8} y={TOP + 27} textAnchor="middle" className="market-stall-sign">🍷</text>
+                </>
+              )}
             </g>
           );
         })}
@@ -359,6 +364,7 @@ export default function Market({ day, content, solved }: GameProps) {
             <circle cx="0" cy="-11" r="6.5" fill="#f1c9a5" />
             <path d="M-6.5 -13 Q0 -23 6.5 -13 Z" fill="#c42a22" />
             <circle cx="0" cy="-21" r="2" fill="#fff" />
+            <Langos x={-15} y={4} size={0.8} />
             <text x="12" y="6" className="market-cup">🍷</text>
           </g>
         )}
@@ -373,7 +379,8 @@ export default function Market({ day, content, solved }: GameProps) {
         {state === 'won' && (
           <g className="market-win">
             <rect x={W / 2 - 90} y={TOP + 2.6 * CELL} width="180" height="40" rx="20" fill="#fff" />
-            <text x={W / 2} y={TOP + 2.6 * CELL + 26} textAnchor="middle">🍷 Noroc! 🎄</text>
+            <Langos x={W / 2 - 62} y={TOP + 2.6 * CELL + 20} size={1.6} />
+            <text x={W / 2 + 6} y={TOP + 2.6 * CELL + 26} textAnchor="middle">🍷 Noroc! 🎄</text>
           </g>
         )}
       </svg>
@@ -393,5 +400,16 @@ export default function Market({ day, content, solved }: GameProps) {
       )}
       {error && <p className="form-error">{error}</p>}
     </div>
+  );
+}
+
+/** A langoș: golden fried dough with sour cream and grated cheese on top. */
+function Langos({ x, y, size = 1 }: { x: number; y: number; size?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size})`} className="market-langos">
+      <path d="M-8 0.5 Q-8.5 -4.5 -3 -5.5 Q1 -7 5 -5 Q8.8 -3.2 8 0.8 Q7 4.6 1 4.8 Q-7 5 -8 0.5 Z" fill="#e0a240" stroke="#a8681c" strokeWidth="0.7" />
+      <path d="M-5.5 -0.5 Q-5 -3.6 -1 -3.8 Q3.5 -4 5 -1.4 Q5.2 2 1 2.4 Q-5 2.6 -5.5 -0.5 Z" fill="#fbf6ea" />
+      <path d="M-3.5 -1.5 l2 1 M0 -2.6 l1.6 1.6 M2.4 -0.4 l1.6 -1.2 M-1.6 0.8 l2 -0.4" stroke="#f2c230" strokeWidth="0.9" strokeLinecap="round" />
+    </g>
   );
 }

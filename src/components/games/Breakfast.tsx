@@ -119,16 +119,48 @@ function BreakfastTable({ won }: { won: boolean }) {
   return (
     <svg viewBox="0 0 360 96" className="breakfast-table" aria-hidden="true">
       <defs>
-        <pattern id="bf-cloth" width="16" height="16" patternUnits="userSpaceOnUse">
-          <rect width="16" height="16" fill="#fff8ef" />
-          <rect width="8" height="8" fill="#e8584f" opacity="0.55" />
-          <rect x="8" y="8" width="8" height="8" fill="#e8584f" opacity="0.55" />
-          <rect x="8" width="8" height="8" fill="#e8584f" opacity="0.22" />
-          <rect y="8" width="8" height="8" fill="#e8584f" opacity="0.22" />
+        {/* A Christmas tartan: deep red with green and white stripes */}
+        <pattern id="bf-cloth" width="24" height="24" patternUnits="userSpaceOnUse">
+          <rect width="24" height="24" fill="#b3202a" />
+          <rect x="0" y="8" width="24" height="8" fill="#1f5d3a" opacity="0.55" />
+          <rect x="8" y="0" width="8" height="24" fill="#1f5d3a" opacity="0.55" />
+          <rect x="0" y="11" width="24" height="1.5" fill="#fff" opacity="0.5" />
+          <rect x="11" y="0" width="1.5" height="24" fill="#fff" opacity="0.5" />
+          <rect x="0" y="20" width="24" height="1" fill="#f2c14e" opacity="0.5" />
+          <rect x="20" y="0" width="1" height="24" fill="#f2c14e" opacity="0.5" />
         </pattern>
       </defs>
       <path d="M0 40 L360 40 L360 96 L0 96 Z" fill="url(#bf-cloth)" />
-      <path d="M0 40 L360 40" stroke="#c9443a" strokeWidth="1" opacity="0.4" />
+      {/* Lace runner down the middle */}
+      <rect x="0" y="58" width="360" height="22" fill="#fff8ef" opacity="0.92" />
+      <path d={`M0 58 ${Array.from({ length: 30 }, () => `q6 -4 12 0`).join(' ')}`} fill="#fff8ef" opacity="0.92" />
+      <path d={`M0 80 ${Array.from({ length: 30 }, () => `q6 4 12 0`).join(' ')}`} fill="#fff8ef" opacity="0.92" />
+      {[20, 120, 240, 340].map((x) => (
+        <text key={x} x={x} y="74" textAnchor="middle" className="breakfast-flake">❄</text>
+      ))}
+      {/* Pine garland along the table edge, with baubles */}
+      <path d="M0 42 Q45 52 90 42 T180 42 T270 42 T360 42" fill="none" stroke="#2b6b3f" strokeWidth="5" strokeLinecap="round" />
+      <path d="M0 42 Q45 52 90 42 T180 42 T270 42 T360 42" fill="none" stroke="#3f8a55" strokeWidth="2" strokeDasharray="2 3" />
+      {[
+        [45, 47, '#f2c14e'],
+        [135, 47, '#e8e8e8'],
+        [225, 47, '#f2c14e'],
+        [315, 47, '#e8e8e8'],
+      ].map(([x, y, c]) => (
+        <circle key={x as number} cx={x as number} cy={(y as number) + 3} r="3.5" fill={c as string} stroke="#8a6a1c" strokeWidth="0.4" />
+      ))}
+      {/* Holly sprig and a candle */}
+      <g transform="translate(112 52)">
+        <path d="M0 0 q6 -6 12 0 q-6 2 -12 0 z" fill="#2b6b3f" />
+        <path d="M2 2 q-4 -8 -12 -4 q6 2 12 4 z" fill="#2b6b3f" />
+        <circle cx="1" cy="0" r="2" fill="#d42a2a" />
+        <circle cx="4" cy="2" r="2" fill="#d42a2a" />
+      </g>
+      <g transform="translate(240 30)">
+        <rect x="-4" y="0" width="8" height="22" rx="1.5" fill="#f6efe0" />
+        <path d="M0 -9 q4 5 0 9 q-4 -4 0 -9 z" fill="#ffb53d" className="breakfast-flame" />
+        <ellipse cx="0" cy="23" rx="8" ry="2.5" fill="#d9b24c" />
+      </g>
       {/* Plate with fried eggs */}
       <ellipse cx="72" cy="66" rx="34" ry="13" fill="#fff" stroke="#d9d1c4" />
       <ellipse cx="64" cy="64" rx="11" ry="5" fill="#fffdf5" />
