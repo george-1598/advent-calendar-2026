@@ -2,7 +2,7 @@ import type { GameContent, GameKind } from '../games/types';
 import { toMorse } from '../games/morseCode';
 import { EXAMPLE_SUSPECTS } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY } from '../games/einsteinLogic';
-import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, DOORS_DONE, HL_DONE, TREELOT_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, NICOLAE_DONE, DOORS_DONE, HL_DONE, TREELOT_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
 import { DOORS, encodeColors } from '../games/doorArt';
 
 /** A ready-made example quest. Loads into the editor; the gift is left for the creator to write. */
@@ -406,6 +406,14 @@ export const TEMPLATES: QuestTemplate[] = [
       },
     },
     answers: [BREAKFAST_DONE],
+  },
+  {
+    id: 'nicolae',
+    label: '🥾 Moș Nicolae’s boots',
+    title: 'Moș Nicolae',
+    kind: 'nicolae',
+    content: { prompt: 'It’s the morning of 6 December… did Moș Nicolae come? 🥾', nicolae: { boots: 4, difficulty: 2, note: 'Ai fost cuminte! 🎅' } },
+    answers: [NICOLAE_DONE],
   },
   {
     id: 'chain',

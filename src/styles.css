@@ -2123,3 +2123,12 @@ span.feed-photo { height: 140px; }
 .mk-snow { pointer-events: none; }
 .mk-snow circle { animation-name: mk-fall; animation-timing-function: linear; animation-iteration-count: infinite; }
 @keyframes mk-fall { from { transform: translate(0, 0); } 50% { transform: translate(6px, calc(var(--fall) / 2)); } to { transform: translate(-2px, var(--fall)); } }
+
+/* ---- Moș Nicolae's boots ---- */
+.nicolae-svg { display: block; width: 100%; max-width: 460px; height: auto; border-radius: 14px; user-select: none; }
+.nicolae-night { transition: opacity 1.2s ease; }
+.nicolae-boot.is-pickable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nicolae-boot.is-pickable:hover { filter: drop-shadow(0 0 4px #ffd34d); }
+.nicolae-treats { animation: pop-in 0.35s var(--ease-out) both; }
+.nicolae-note text { font-family: 'Caveat', cursive; font-size: 18px; font-weight: 700; fill: #b3202a; }
+.nicolae-note { animation: chain-rise 0.5s 0.3s var(--ease-out) both; }

@@ -13,7 +13,7 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, DOORS_DONE, GAME_KINDS, TREELOT_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, NICOLAE_DONE, DOORS_DONE, GAME_KINDS, TREELOT_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
 import { useImageUrl } from '../games/QuestImage';
 import { usePhotoSize } from '../games/photoSize';
@@ -141,6 +141,8 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       if (!ts.some((t) => !t.discussed)) return 'Add at least one topic that did not come up, or it’s too easy.';
       return answers[0] === BREAKFAST_DONE ? null : 'Change any setting to finish setting up the game.';
     }
+    case 'nicolae':
+      return answers[0] === NICOLAE_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'treelot':
       return answers[0] === TREELOT_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'bow':
@@ -441,6 +443,37 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
           <BottlesFields day={day} content={content} answers={answers} onChange={onChange} />
         </>
       );
+    case 'nicolae': {
+      const c = content.nicolae ?? {};
+      const set = (patch: Partial<NonNullable<GameContent['nicolae']>>) => onChange({ ...content, nicolae: { ...c, ...patch } }, [NICOLAE_DONE]);
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. It’s the morning of 6 December… did Moș Nicolae come? 🥾', 2)}
+          <label>
+            <span>Boots by the door</span>
+            <select value={c.boots ?? 4} onChange={(e) => set({ boots: Number(e.target.value) })}>
+              <option value={3}>3 boots (1 with sweets)</option>
+              <option value={4}>4 boots (2 with sweets)</option>
+              <option value={5}>5 boots (2 with sweets)</option>
+            </select>
+          </label>
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+              <option value={1}>Easy (a few slow swaps)</option>
+              <option value={2}>Medium</option>
+              <option value={3}>Hard (lots of fast swaps)</option>
+            </select>
+          </label>
+          <label>
+            <span>Moș Nicolae’s note (shown when the boots are found)</span>
+            <input value={c.note ?? ''} maxLength={28} placeholder="Ai fost cuminte! 🎅" onChange={(e) => set({ note: e.target.value })} />
+          </label>
+          <small>The other boots hold a nuieluşă (a little rod); picking one counts as a wrong try.</small>
+          <FixedAnswer answers={answers} value={NICOLAE_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
     case 'breakfast':
       return (
         <>
