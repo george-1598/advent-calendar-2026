@@ -47,6 +47,10 @@ const Breakfast = lazy(() => reloadIfStale(import('./Breakfast')));
 const Nicolae = lazy(() => reloadIfStale(import('./Nicolae')));
 const TreeLot = lazy(() => reloadIfStale(import('./TreeLot')));
 const Bow = lazy(() => reloadIfStale(import('./Bow')));
+const Oranges = lazy(() => reloadIfStale(import('./Oranges')));
+const Ornaments = lazy(() => reloadIfStale(import('./Ornaments')));
+const Pinpoint = lazy(() => reloadIfStale(import('./Pinpoint')));
+const Procrastinate = lazy(() => reloadIfStale(import('./Procrastinate')));
 
 const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   riddle: Riddle,
@@ -89,6 +93,10 @@ const GAMES: Record<GameKind, ComponentType<GameProps>> = {
   nicolae: Nicolae,
   treelot: TreeLot,
   bow: Bow,
+  oranges: Oranges,
+  ornaments: Ornaments,
+  pinpoint: Pinpoint,
+  procrastinate: Procrastinate,
   chain: Chain,
 };
 

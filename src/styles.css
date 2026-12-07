@@ -2176,3 +2176,81 @@ span.feed-photo { height: 140px; }
   animation: breakfast-dab 0.25s var(--ease-out);
 }
 @keyframes breakfast-dab { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- Decorate our tree ---------- */
+.ornaments { justify-items: center; min-width: 0; }
+.ornaments-svg, .oranges-svg { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 14px; user-select: none; -webkit-tap-highlight-color: transparent; }
+.ornaments-hook.is-active { cursor: pointer; }
+.ornaments-spot { fill: rgba(255, 255, 255, 0.75); stroke: #c9a23a; stroke-width: 2; stroke-dasharray: 2 2; animation: ornaments-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ornaments-pulse { 50% { opacity: 0.45; transform: scale(0.85); } }
+.ornaments-hang { animation: pop-in 0.3s var(--ease-out); transform-box: fill-box; transform-origin: top center; }
+.ornaments-frame { animation: lights-twinkle 1.2s ease-in-out infinite; }
+.ornaments-tray { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: 100%; max-width: 420px; }
+.ornaments-pick { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; border: 1.5px solid #e2d9ca; background: #fffaf2; font-size: 11px; color: #5a544c; line-height: 1.15; }
+.ornaments-pick svg { width: 34px; height: 42px; }
+.ornaments-pick.is-on { border-color: #c9a23a; background: #fff3d1; box-shadow: 0 0 0 2px rgba(201, 162, 58, 0.35); }
+.ornaments-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.ornaments-photo { margin: 0; display: grid; gap: 4px; justify-items: center; animation: chain-rise 0.5s 0.3s var(--ease-out) both; }
+.ornaments-photo img { width: 100%; max-width: 320px; border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15); }
+.ornaments-photo figcaption { font-family: 'Caveat', cursive; font-size: 20px; color: #8a6a1c; }
+
+/* ---------- Dried oranges ---------- */
+.oranges { justify-items: center; min-width: 0; }
+.oranges-big { min-width: 180px; font-size: 17px; touch-action: manipulation; }
+.oranges-big.is-ding { animation: oranges-ding 0.4s ease-in-out infinite alternate; background: #d9822b; }
+@keyframes oranges-ding { to { transform: scale(1.06); } }
+.oranges-pat { cursor: pointer; }
+.oranges-pat:not(.is-wet) { cursor: default; }
+.oranges-press { animation: oranges-press 0.25s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes oranges-press { 40% { transform: scale(0.9); } }
+.oranges-check { font-size: 16px; fill: #3fae5a; font-weight: 700; }
+.oranges-display { font: 700 15px ui-monospace, 'SF Mono', Menlo, monospace; fill: #ff9a3c; letter-spacing: 1px; }
+.oranges-heat { animation: lights-twinkle 2.4s ease-in-out infinite; }
+.oranges-jiggle { animation: oranges-jiggle 0.18s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes oranges-jiggle { to { transform: translateY(-2px); } }
+.oranges-ding { font-size: 20px; font-weight: 800; fill: #ffd36b; }
+.oranges-hang { animation: pop-in 0.4s var(--ease-out) both; transform-box: fill-box; transform-origin: top center; }
+.oranges-temp { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Common thread ---------- */
+.pin-stack { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 8px; width: 100%; max-width: 340px; }
+.pin-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 50px; border-radius: 12px; background: repeating-linear-gradient(135deg, #efe7da 0 8px, #e9e0d1 8px 16px); border: 1.5px solid #e2d9ca; color: #b0a796; }
+.pin-card.is-open { background: #fffaf2; border-color: #d8c7a6; color: #2a2620; animation: pin-flip 0.45s var(--ease-out) both; box-shadow: 0 2px 6px rgba(80, 60, 30, 0.08); }
+@keyframes pin-flip { from { transform: rotateX(90deg); opacity: 0.3; } }
+.pin-num { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #e2d9ca; color: #7a746c; flex: none; }
+.pin-card.is-open .pin-num { background: #b3202a; color: #fff; }
+.pin-word { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+.pin-guesses { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pin-guesses li { font-size: 13px; padding: 3px 10px; border-radius: 99px; background: #fbe4e2; color: #9a2a22; text-decoration: line-through; }
+
+/* ---------- Overwhelmed ---------- */
+.procras { min-width: 0; }
+.procras-meter { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 420px; justify-self: center; }
+.procras-mood { font-size: 22px; }
+.procras-bar { flex: 1; height: 12px; border-radius: 99px; background: #eee6d8; overflow: hidden; }
+.procras-fill { height: 100%; border-radius: 99px; transition: background 0.4s; }
+.procras-label { font-size: 12px; color: #7a746c; }
+.procras-desk { position: relative; width: 100%; max-width: 420px; height: 260px; justify-self: center; border-radius: 16px; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 30%, #fff8e8 0, #f3e3c4 70%), #f3e3c4; box-shadow: inset 0 -40px 0 #c79a64, inset 0 -44px 0 #b58552; }
+.procras-desk.is-lost { filter: saturate(0.4) brightness(0.9); }
+.procras-task { position: relative; z-index: 1; display: grid; gap: 6px; justify-items: center; text-align: center; width: 62%; padding: 16px 14px 14px; background: #fffdf7; border-radius: 6px; box-shadow: 0 6px 16px rgba(60, 40, 20, 0.18); transform: rotate(-1.5deg); animation: pop-in 0.35s var(--ease-out); }
+.procras-task strong { font-family: 'Caveat', cursive; font-size: 24px; line-height: 1.1; color: #2a2620; }
+.procras-task-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: #b3202a; font-weight: 700; }
+.procras-task.is-huge { transform: rotate(-1.5deg) scale(1.08); animation: procras-loom 1.8s ease-in-out infinite; }
+.procras-task.is-huge strong { font-size: 30px; }
+@keyframes procras-loom { 50% { transform: rotate(-1.5deg) scale(1.14); box-shadow: 0 10px 26px rgba(120, 30, 20, 0.28); } }
+.procras-task.is-focus { box-shadow: 0 0 0 3px #e7b93c, 0 6px 16px rgba(60, 40, 20, 0.18); }
+.procras-progress { width: 100%; height: 8px; border-radius: 99px; background: #eee6d8; overflow: hidden; }
+.procras-progress div { height: 100%; background: #3fae5a; border-radius: 99px; }
+.procras-pop { position: absolute; z-index: 2; max-width: 46%; padding: 7px 10px; border-radius: 12px; border: none; background: #fff; color: #2a2620; font-size: 13px; text-align: left; line-height: 1.2;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); animation: procras-pop 0.3s var(--ease-out) both; cursor: pointer; touch-action: manipulation; }
+.procras-pop span { font-size: 16px; }
+@keyframes procras-pop { from { transform: scale(0.4) translateY(10px); opacity: 0; } }
+.procras-confetti { position: absolute; top: 14px; right: 18px; font-size: 34px; animation: pop-in 0.5s var(--ease-out); }
+.procras-steps { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 4px; width: 100%; max-width: 420px; font-size: 14px; color: #7a746c; }
+.procras-steps .is-now { color: #2a2620; font-weight: 600; }
+.procras-steps .is-done { color: #3fae5a; text-decoration: line-through; }
+.procras-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.procras-hold { min-width: 170px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.procras-hold.is-held { transform: scale(0.97); filter: brightness(1.1); }
+.procras-nudge { animation: oranges-ding 0.5s ease-in-out infinite alternate; border-color: #c9a23a; background: #fff3d1; }

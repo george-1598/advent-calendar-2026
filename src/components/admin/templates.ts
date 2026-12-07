@@ -2,7 +2,7 @@ import type { GameContent, GameKind } from '../games/types';
 import { toMorse } from '../games/morseCode';
 import { EXAMPLE_SUSPECTS } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY } from '../games/einsteinLogic';
-import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, NICOLAE_DONE, DOORS_DONE, HL_DONE, TREELOT_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, NICOLAE_DONE, ORANGES_DONE, ORNAMENTS_DONE, PROCRASTINATE_DONE, DOORS_DONE, HL_DONE, TREELOT_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
 import { DOORS, encodeColors } from '../games/doorArt';
 
 /** A ready-made example quest. Loads into the editor; the gift is left for the creator to write. */
@@ -414,6 +414,41 @@ export const TEMPLATES: QuestTemplate[] = [
     kind: 'nicolae',
     content: { prompt: 'It’s the morning of 6 December… did Moș Nicolae come? 🥾', nicolae: { boots: 4, difficulty: 2, note: 'Ai fost cuminte! 🎅' } },
     answers: [NICOLAE_DONE],
+  },
+  {
+    id: 'oranges',
+    label: '🍊 Dried orange slices',
+    title: 'Dried oranges',
+    kind: 'oranges',
+    content: { prompt: 'Time to make the dried orange slices for the tree 🍊', oranges: { difficulty: 2 } },
+    answers: [ORANGES_DONE],
+  },
+  {
+    id: 'ornaments',
+    label: '🎄 Decorate our tree',
+    title: 'Our tree',
+    kind: 'ornaments',
+    content: { prompt: 'Do you remember how we decorated our tree? 🎄', ornaments: { difficulty: 2 } },
+    answers: [ORNAMENTS_DONE],
+  },
+  {
+    id: 'pinpoint',
+    label: '🔗 Common thread',
+    title: 'Common thread',
+    kind: 'pinpoint',
+    content: { prompt: 'What do these words have in common? 🔗', pinpoint: { words: ['Needles', 'Lights', 'Star', 'Angel', 'Presents'] } },
+    answers: ['Christmas tree', 'tree'],
+  },
+  {
+    id: 'procrastinate',
+    label: '😵‍💫 Overwhelmed',
+    title: 'One step at a time',
+    kind: 'procrastinate',
+    content: {
+      prompt: 'So much to do before Christmas… where do you even start? 😵‍💫',
+      procrastinate: { task: 'Write the Christmas cards', steps: ['Find the cards', 'Make the list', 'Write three cards', 'Buy stamps'], difficulty: 2 },
+    },
+    answers: [PROCRASTINATE_DONE],
   },
   {
     id: 'chain',

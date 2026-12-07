@@ -13,7 +13,7 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, NICOLAE_DONE, DOORS_DONE, GAME_KINDS, TREELOT_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, NICOLAE_DONE, ORANGES_DONE, ORNAMENTS_DONE, PROCRASTINATE_DONE, DOORS_DONE, GAME_KINDS, TREELOT_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
 import { useImageUrl } from '../games/QuestImage';
 import { usePhotoSize } from '../games/photoSize';
@@ -141,6 +141,16 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       if (!ts.some((t) => !t.discussed)) return 'Add at least one topic that did not come up, or it’s too easy.';
       return answers[0] === BREAKFAST_DONE ? null : 'Change any setting to finish setting up the game.';
     }
+    case 'oranges':
+      return answers[0] === ORANGES_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'ornaments':
+      return answers[0] === ORNAMENTS_DONE ? null : 'Change any setting to finish setting up the game.';
+    case 'pinpoint':
+      if ((content.pinpoint?.words ?? []).filter((w) => w.trim()).length < 2) return 'Add at least two clue words.';
+      return answers.length ? null : 'Add at least one accepted answer.';
+    case 'procrastinate':
+      if ((content.procrastinate?.steps ?? []).filter((w) => w.trim()).length < 2) return 'Add at least two small steps.';
+      return answers[0] === PROCRASTINATE_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'nicolae':
       return answers[0] === NICOLAE_DONE ? null : 'Change any setting to finish setting up the game.';
     case 'treelot':
@@ -454,6 +464,84 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
           <BottlesFields day={day} content={content} answers={answers} onChange={onChange} />
         </>
       );
+    case 'oranges': {
+      const c = content.oranges ?? {};
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Time to make the dried orange slices for the tree 🍊', 2)}
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => onChange({ ...content, oranges: { ...c, difficulty: Number(e.target.value) } }, [ORANGES_DONE])}>
+              <option value={1}>Easy (slow knife, 4 mistakes)</option>
+              <option value={2}>Medium (3 mistakes)</option>
+              <option value={3}>Hard (fast knife, 2 mistakes)</option>
+            </select>
+          </label>
+          <small>Slice six even slices, pat them dry on paper towels, set a low oven and flip them when the timer dings. They end up on the tree.</small>
+          <FixedAnswer answers={answers} value={ORANGES_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
+    case 'ornaments': {
+      const c = content.ornaments ?? {};
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Do you remember how we decorated our tree? 🎄', 2)}
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => onChange({ ...content, ornaments: { ...c, difficulty: Number(e.target.value) } }, [ORNAMENTS_DONE])}>
+              <option value={1}>Easy (6 decorations)</option>
+              <option value={2}>Medium (9 decorations)</option>
+              <option value={3}>Hard (12 decorations)</option>
+            </select>
+          </label>
+          <ImagePicker day={day} label="Photo of our real tree (optional, shown at the end)" value={content.image} onChange={(image) => onChange({ ...content, image }, [ORNAMENTS_DONE])} />
+          <small>Players see the decorated tree for a few seconds, then hang the gold baubles, burlap bows, berries, straw stars and amber beads back in the same spots.</small>
+          <FixedAnswer answers={answers} value={ORNAMENTS_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
+    case 'pinpoint': {
+      const words = content.pinpoint?.words ?? [];
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. What do these words have in common? 🔗', 2)}
+          <label>
+            <span>Clue words (one per line, 2 to 5, hardest first)</span>
+            <textarea rows={5} value={words.join('\n')} onChange={(e) => setContent({ pinpoint: { words: e.target.value.split('\n').slice(0, 5) } })} placeholder={'Needles\nLights\nStar\nAngel\nPresents'} />
+            <small>Players see the first word; each wrong guess turns over the next one. Start vague, end obvious.</small>
+          </label>
+          {answerList('Accepted answers (the link)', 'e.g. Christmas tree\nTree')}
+        </>
+      );
+    }
+    case 'procrastinate': {
+      const c = content.procrastinate ?? {};
+      const set = (patch: Partial<NonNullable<GameContent['procrastinate']>>) => onChange({ ...content, procrastinate: { ...c, ...patch } }, [PROCRASTINATE_DONE]);
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. So much to do before Christmas… where do you even start? 😵‍💫', 2)}
+          <label>
+            <span>The big task</span>
+            <input value={c.task ?? ''} maxLength={48} placeholder="Write the Christmas cards" onChange={(e) => set({ task: e.target.value })} />
+          </label>
+          <label>
+            <span>Small steps (one per line, 2 to 6)</span>
+            <textarea rows={4} value={(c.steps ?? []).join('\n')} onChange={(e) => set({ steps: e.target.value.split('\n').slice(0, 6) })} placeholder={'Find the cards\nMake the list\nWrite three cards\nBuy stamps'} />
+          </label>
+          <label>
+            <span>Difficulty</span>
+            <select value={c.difficulty ?? 2} onChange={(e) => set({ difficulty: Number(e.target.value) })}>
+              <option value={1}>Easy (few distractions)</option>
+              <option value={2}>Medium</option>
+              <option value={3}>Hard (notifications everywhere)</option>
+            </select>
+          </label>
+          <small>Distractions pop up and fill the overwhelm meter. Players wave them away, break the task into the small steps, and hold to focus on one step at a time.</small>
+          <FixedAnswer answers={answers} value={PROCRASTINATE_DONE} content={content} onChange={onChange} />
+        </>
+      );
+    }
     case 'nicolae': {
       const c = content.nicolae ?? {};
       const set = (patch: Partial<NonNullable<GameContent['nicolae']>>) => onChange({ ...content, nicolae: { ...c, ...patch } }, [NICOLAE_DONE]);

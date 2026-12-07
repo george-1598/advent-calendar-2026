@@ -4,7 +4,8 @@ export type GameKind =
   | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
   | 'paintdoor' | 'doormemory' | 'wreath' | 'plate'
   | 'frost' | 'jigsaw' | 'spotdiff' | 'rebus' | 'higherlower' | 'lights' | 'thennow'
-  | 'tent' | 'market' | 'radio' | 'bottles' | 'treelot' | 'bow' | 'breakfast' | 'nicolae';
+  | 'tent' | 'market' | 'radio' | 'bottles' | 'treelot' | 'bow' | 'breakfast' | 'nicolae'
+  | 'oranges' | 'ornaments' | 'pinpoint' | 'procrastinate';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -47,6 +48,10 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'bow', label: 'The jute bow (tie it step by step)' },
   { id: 'breakfast', label: 'Breakfast topics (what came up at the table?)' },
   { id: 'nicolae', label: 'Moș Nicolae’s boots (find the sweets)' },
+  { id: 'oranges', label: 'Dried orange slices (slice, blot, oven)' },
+  { id: 'ornaments', label: 'Decorate our tree (remember where everything hangs)' },
+  { id: 'pinpoint', label: 'Common thread (what links the clue words?)' },
+  { id: 'procrastinate', label: 'Overwhelmed (beat procrastination, one step at a time)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -71,6 +76,9 @@ export const TREELOT_DONE = 'tree bought';
 export const BOW_DONE = 'bow tied';
 export const BREAKFAST_DONE = 'breakfast bingo';
 export const NICOLAE_DONE = 'boots full of sweets';
+export const ORANGES_DONE = 'oranges dried';
+export const ORNAMENTS_DONE = 'tree decorated';
+export const PROCRASTINATE_DONE = 'task done';
 
 export interface GameContent {
   prompt?: string;
@@ -156,6 +164,14 @@ export interface GameContent {
   breakfast?: { topics?: import('./Breakfast').BreakfastTopic[]; mistakes?: number; showCount?: boolean };
   /** nicolae: number of boots (3–5), difficulty (1–3), the note Moș Nicolae leaves */
   nicolae?: { boots?: number; difficulty?: number; note?: string };
+  /** oranges: difficulty (1–3) */
+  oranges?: { difficulty?: number };
+  /** ornaments: difficulty (1–3); `image` (optional) is a photo of the real tree shown at the end */
+  ornaments?: { difficulty?: number };
+  /** pinpoint: up to five clue words, revealed one per wrong guess */
+  pinpoint?: { words?: string[] };
+  /** procrastinate: the big task, its small steps (2–6), difficulty (1–3) */
+  procrastinate?: { task?: string; steps?: string[]; difficulty?: number };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }
