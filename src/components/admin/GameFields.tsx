@@ -543,7 +543,7 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
             <span>Message on the gift tag (optional)</span>
             <input value={c.message ?? ''} maxLength={16} placeholder="Made by us ❤️" onChange={(e) => set({ message: e.target.value })} />
           </label>
-          <small>A simple two-loop bow. A floppy loop or wonky cut is redone, but too many mistakes ruin the ribbon and count as a wrong try.</small>
+          <small>Three simple two-loop bows for the tree. A floppy loop or wonky cut is redone, but too many mistakes ruin the ribbon and count as a wrong try.</small>
           <FixedAnswer answers={answers} value={BOW_DONE} content={content} onChange={onChange} />
         </>
       );

@@ -19,6 +19,19 @@ export function BowDefs() {
         <stop offset="0.45" stopColor="#3b2508" stopOpacity="0" />
         <stop offset="1" stopColor="#3b2508" stopOpacity="0.38" />
       </radialGradient>
+      {/* Loops get darker where the ribbon is gathered at the knot */}
+      <linearGradient id="jute-fold-l" x1="1" y1="0" x2="0" y2="0">
+        <stop offset="0" stopColor="#3b2508" stopOpacity="0.45" />
+        <stop offset="0.35" stopColor="#3b2508" stopOpacity="0.1" />
+        <stop offset="0.8" stopColor="#fff2d0" stopOpacity="0.08" />
+        <stop offset="1" stopColor="#3b2508" stopOpacity="0.22" />
+      </linearGradient>
+      <linearGradient id="jute-fold-r" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#3b2508" stopOpacity="0.45" />
+        <stop offset="0.35" stopColor="#3b2508" stopOpacity="0.1" />
+        <stop offset="0.8" stopColor="#fff2d0" stopOpacity="0.08" />
+        <stop offset="1" stopColor="#3b2508" stopOpacity="0.22" />
+      </linearGradient>
       <linearGradient id="bow-steel" x1="0" y1="0" x2="1" y2="0">
         <stop offset="0" stopColor="#8e959e" />
         <stop offset="0.5" stopColor="#f2f5f8" />

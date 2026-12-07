@@ -7,6 +7,7 @@ import { BowDefs, CraftTable, LivingRoom, Scissors } from './bowArt';
 const CX = 160;
 const CY = 104;
 const WRAPS = 6;
+const BOWS = 3; // bows to make for the tree
 const GROW = 85; // loop growth while holding, px per second
 /** By difficulty: the zone for the first loop (px), how close the second must match it (px),
  *  the scissor angle window (degrees), how fast the scissors swing, and mistakes allowed. */
@@ -55,7 +56,11 @@ export default function Bow({ day, content, solved }: GameProps) {
   const [angle, setAngle] = useState(0);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const [totalMistakes, setTotalMistakes] = useState(0);
   const [failed, setFailed] = useState(false);
+  /** The bows already finished (shown on the table, then on the tree). */
+  const [made, setMade] = useState<BowShape[]>(() => (solved ? [DONE_BOW, DONE_BOW, DONE_BOW] : []));
+  const bowNo = Math.min(BOWS - 1, made.length);
   const holding = useRef<number | null>(null);
   const cur = steps[step];
   const done = step >= steps.length;
@@ -93,6 +98,7 @@ export default function Bow({ day, content, solved }: GameProps) {
   const miss = () => {
     const m = mistakes + 1;
     setMistakes(m);
+    setTotalMistakes((t) => t + 1);
     if (m > tol.mistakes) {
       setFailed(true);
       setNote({ ok: false, text: 'The ribbon is all frayed and crumpled… start a new one!' });
@@ -101,8 +107,10 @@ export default function Bow({ day, content, solved }: GameProps) {
     }
     return false;
   };
+  /** Start the next bow (or this one again after a ruined ribbon). */
   const restart = () => {
     setStep(0);
+    setPulling(0);
     setLoops([[0, 0], [0, 0]]);
     setWraps(0);
     setCuts([false, false]);
@@ -158,9 +166,18 @@ export default function Bow({ day, content, solved }: GameProps) {
       setCuts(next);
       setNote({ ok: true, text: 'Snip! A neat V.' });
       if (step + 1 >= steps.length) {
-        setStep(step + 1);
-        window.setTimeout(playChime, 300);
-        void runRef.current(BOW_DONE);
+        const shape: BowShape = { loops: [loops[0][0], loops[0][1]], tails: [...tails] as [number, number] };
+        const all = [...made, shape];
+        setMade(all);
+        if (all.length >= BOWS) {
+          setStep(step + 1);
+          window.setTimeout(playChime, 300);
+          void runRef.current(BOW_DONE);
+        } else {
+          playChime();
+          restart();
+          setNote({ ok: true, text: `Bow ${all.length} done! 🎀 Now bow ${all.length + 1} of ${BOWS}.` });
+        }
       } else setStep(step + 1);
     } else {
       playClick();
@@ -170,10 +187,10 @@ export default function Bow({ day, content, solved }: GameProps) {
     }
   };
 
-  const stars = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
+  const stars = totalMistakes === 0 ? 3 : totalMistakes <= 2 ? 2 : 1;
   const left = tol.mistakes - mistakes;
   const help = done
-    ? `Your bow is on the tree! ${'⭐'.repeat(stars)}`
+    ? `All three bows are on the tree! ${'⭐'.repeat(stars)}`
     : cur.kind === 'loop'
       ? cur.side === -1
         ? 'Left loop: hold to pull the ribbon, let go inside the dotted zone'
@@ -182,18 +199,11 @@ export default function Bow({ day, content, solved }: GameProps) {
         ? `Tap to wrap the twine round the middle · ${wraps}/${WRAPS}`
         : `Snip the ${cur.side === -1 ? 'left' : 'right'} tail: tap when the scissors line up with the mark`;
 
-  const helpLine = done || failed ? help : `${help} · ${left} mistake${left === 1 ? '' : 's'} left`;
+  const helpLine = done ? help : failed ? `Bow ${bowNo + 1} of ${BOWS}` : `Bow ${bowNo + 1} of ${BOWS} · ${help} · ${left} mistake${left === 1 ? '' : 's'} left`;
 
   // Ghost guide for the loop being made.
   const guide = cur?.kind === 'loop' ? target(cur.tier, cur.side) : null;
-  const tailEnd = (side: -1 | 1, len: number, isCut: boolean) => {
-    const x0 = CX + side * 6;
-    const x1 = CX + side * 26;
-    const y = CY + 10 + len;
-    return isCut
-      ? `M${x0 - 6} ${CY + 8} L${x0 + 6} ${CY + 8} L${x1 + 8} ${y} L${x1} ${y - 9} L${x1 - 8} ${y} Z`
-      : `M${x0 - 6} ${CY + 8} L${x0 + 6} ${CY + 8} L${x1 + 8} ${y} L${x1 - 8} ${y} Z`;
-  };
+
 
   return (
     <div className="game bow">
@@ -204,20 +214,15 @@ export default function Bow({ day, content, solved }: GameProps) {
         {done ? <LivingRoom /> : <CraftTable />}
 
         <g className={done ? 'bow-on-tree' : ''}>
-          <g transform={done ? 'translate(80 18) scale(0.5)' : `translate(${CX} ${CY}) scale(1.35) translate(${-CX} ${-CY + 6})`}>
-            {/* Tails */}
-            {([-1, 1] as const).map((side, i) =>
-              step >= 2 || done ? (
-                <g key={side}>
-                  <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute)" stroke="#8d6c3c" strokeWidth="1.2" strokeDasharray="2 0.8" />
-                  <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute-shade)" />
-                  {/* A few loose threads at the end */}
-                  {[-6, -2, 3, 7].map((dx, k) => (
-                    <line key={k} x1={CX + side * 26 + dx} y1={CY + 10 + tails[i] - (cuts[i] && Math.abs(dx) < 4 ? 8 : 1)} x2={CX + side * 26 + dx + (k % 2 ? 1 : -1)} y2={CY + 13 + tails[i] - (cuts[i] && Math.abs(dx) < 4 ? 8 : 1)} stroke="#a07a44" strokeWidth="0.7" />
-                  ))}
-                </g>
-              ) : null,
-            )}
+          {/* Finished bows: waiting on the table, or on the tree at the end */}
+          {made.map((b, i) => (
+            <g key={i} transform={done ? TREE_SPOTS[i] : `translate(${84 + i * 42} -2) scale(0.24)`} className={done ? '' : 'bow-mini'}>
+              <FinishedBow shape={b} />
+            </g>
+          ))}
+          {!done && (
+          <g transform={`translate(${CX} ${CY}) scale(1.35) translate(${-CX} ${-CY + 6})`}>
+            {(step >= 2 || done) && <BowTails tails={tails} cuts={cuts} />}
             {/* Ghost zone for the loop being pulled */}
             {guide && cur?.kind === 'loop' && (
               <g className="bow-guide">
@@ -225,28 +230,12 @@ export default function Bow({ day, content, solved }: GameProps) {
                 <path d={loopPath(cur.side, guide[1], cur.tier)} />
               </g>
             )}
-            {/* Finished loops (big pair, then the small pair on top) */}
-            {[0, 1].map((tier) =>
-              ([-1, 1] as const).map((side, s) =>
-                loops[tier][s] > 0 ? <JuteLoop key={`${tier}${side}`} side={side} len={loops[tier][s]} tier={tier} className="bow-loop" /> : null,
-              ),
-            )}
+            {([-1, 1] as const).map((side, i) => (loops[0][i] > 0 ? <JuteLoop key={side} side={side} len={loops[0][i]} tier={0} className="bow-loop" /> : null))}
             {/* The loop being pulled right now */}
             {cur?.kind === 'loop' && pulling > 0 && (
               <JuteLoop side={cur.side} len={pulling} tier={cur.tier} opacity={0.94} />
             )}
-            {/* The knot, wrapped in twine */}
-            <rect x={CX - 9} y={CY - 13} width="18" height="24" rx="5" fill="url(#jute)" stroke="#8d6c3c" />
-            <rect x={CX - 9} y={CY - 13} width="18" height="24" rx="5" fill="url(#jute-shade)" />
-            {Array.from({ length: wraps }, (_, i) => {
-              const d = `M${CX - 10.5} ${CY - 10 + i * 3.6} Q${CX} ${CY - 6.6 + i * 3.6} ${CX + 10.5} ${CY - 10 + i * 3.6}`;
-              return (
-                <g key={i}>
-                  <path d={d} stroke="#5e4522" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-                  <path d={d} stroke="#b8945c" strokeWidth="1" fill="none" strokeDasharray="1.4 1.4" />
-                </g>
-              );
-            })}
+            <BowKnot wraps={wraps} />
             {/* Scissors and the angle mark for the tail being cut */}
             {cur?.kind === 'cut' && (
               <g transform={`translate(${CX + cur.side * 26} ${CY + 10 + tails[cur.side === -1 ? 0 : 1]})`}>
@@ -259,6 +248,7 @@ export default function Bow({ day, content, solved }: GameProps) {
               </g>
             )}
           </g>
+          )}
           {done && message && (
             <g className="bow-tag">
               <line x1="166" y1="70" x2="196" y2="92" stroke="#8d6c3c" />
@@ -303,16 +293,104 @@ export default function Bow({ day, content, solved }: GameProps) {
   );
 }
 
-/** A burlap loop with shading, a darker opening and slightly frayed edges. */
+interface BowShape {
+  loops: [number, number];
+  tails: [number, number];
+}
+const DONE_BOW: BowShape = { loops: [72, 72], tails: [62, 62] };
+/** Where the three finished bows go on the tree (top, then two on the branches). */
+const TREE_SPOTS = ['translate(80 18) scale(0.5)', 'translate(83 92) scale(0.3)', 'translate(141 122) scale(0.3)'];
+
+/** A finished bow: tails, two loops and the wrapped knot. */
+function FinishedBow({ shape }: { shape: BowShape }) {
+  return (
+    <g>
+      <BowTails tails={shape.tails} cuts={[true, true]} />
+      <JuteLoop side={-1} len={shape.loops[0]} tier={0} />
+      <JuteLoop side={1} len={shape.loops[1]} tier={0} />
+      <BowKnot wraps={WRAPS} />
+    </g>
+  );
+}
+
+function BowTails({ tails, cuts }: { tails: [number, number]; cuts: [boolean, boolean] }) {
+  const tailEnd = (side: -1 | 1, len: number, isCut: boolean) => {
+    const x0 = CX + side * 6;
+    const x1 = CX + side * 26;
+    const y = CY + 10 + len;
+    return isCut
+      ? `M${x0 - 6} ${CY + 8} L${x0 + 6} ${CY + 8} L${x1 + 8} ${y} L${x1} ${y - 9} L${x1 - 8} ${y} Z`
+      : `M${x0 - 6} ${CY + 8} L${x0 + 6} ${CY + 8} L${x1 + 8} ${y} L${x1 - 8} ${y} Z`;
+  };
+  return (
+    <>
+      {([-1, 1] as const).map((side, i) => (
+        <g key={side}>
+          <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute)" stroke="#8d6c3c" strokeWidth="1.2" strokeDasharray="2 0.8" />
+          <path d={tailEnd(side, tails[i], cuts[i])} fill="url(#jute-shade)" />
+          <path d={`M${CX + side * 4} ${CY + 10} L${CX + side * 22} ${CY + 6 + tails[i]}`} stroke="#8d6c3c" strokeWidth="0.8" opacity="0.45" />
+          {[-6, -2, 3, 7].map((dx, k) => (
+            <line
+              key={k}
+              x1={CX + side * 26 + dx}
+              y1={CY + 10 + tails[i] - (cuts[i] && Math.abs(dx) < 4 ? 8 : 1)}
+              x2={CX + side * 26 + dx + (k % 2 ? 1 : -1)}
+              y2={CY + 13 + tails[i] - (cuts[i] && Math.abs(dx) < 4 ? 8 : 1)}
+              stroke="#a07a44"
+              strokeWidth="0.7"
+            />
+          ))}
+        </g>
+      ))}
+    </>
+  );
+}
+
+function BowKnot({ wraps }: { wraps: number }) {
+  return (
+    <>
+      <rect x={CX - 9} y={CY - 13} width="18" height="24" rx="5" fill="url(#jute)" stroke="#8d6c3c" />
+      <rect x={CX - 9} y={CY - 13} width="18" height="24" rx="5" fill="url(#jute-shade)" />
+      {Array.from({ length: wraps }, (_, i) => {
+        const d = `M${CX - 10.5} ${CY - 10 + i * 3.6} Q${CX} ${CY - 6.6 + i * 3.6} ${CX + 10.5} ${CY - 10 + i * 3.6}`;
+        return (
+          <g key={i}>
+            <path d={d} stroke="#5e4522" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+            <path d={d} stroke="#b8945c" strokeWidth="1" fill="none" strokeDasharray="1.4 1.4" />
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+/** A burlap loop: a flat folded ribbon, gathered (darker, with fold lines) at the knot. */
 function JuteLoop({ side, len, tier, className, opacity }: { side: -1 | 1; len: number; tier: number; className?: string; opacity?: number }) {
   const d = loopPath(side, len, tier);
   const lift = tier === 0 ? 0 : -6;
+  const y = CY + lift;
+  const x = (f: number) => CX + side * len * f;
   return (
     <g className={className} opacity={opacity}>
       <path d={d} fill="url(#jute)" />
-      <path d={d} fill="url(#jute-shade)" />
-      <ellipse cx={CX + side * len * 0.6} cy={CY + lift} rx={len * 0.2} ry={len * 0.15} fill="#4a2e0c" opacity="0.4" />
-      <ellipse cx={CX + side * len * 0.6} cy={CY + lift - len * 0.03} rx={len * 0.17} ry={len * 0.11} fill="#2e1c06" opacity="0.25" />
+      <path d={d} fill={side === -1 ? 'url(#jute-fold-l)' : 'url(#jute-fold-r)'} />
+      {/* Fold lines fanning out from the knot */}
+      <path
+        d={`M${x(0.08)} ${y - 3} Q${x(0.4)} ${y - len * 0.22} ${x(0.78)} ${y - len * 0.2} M${x(0.08)} ${y} Q${x(0.45)} ${y - len * 0.02} ${x(0.85)} ${y + len * 0.02} M${x(0.08)} ${y + 3} Q${x(0.4)} ${y + len * 0.22} ${x(0.76)} ${y + len * 0.22}`}
+        fill="none"
+        stroke="#7a5a2e"
+        strokeWidth="1"
+        opacity="0.45"
+      />
+      {/* Light catching the top edge */}
+      <path
+        d={`M${x(0.12)} ${y - len * 0.08} C${x(0.38)} ${y - len * 0.5} ${x(0.9)} ${y - len * 0.47} ${x(0.94)} ${y - len * 0.08}`}
+        fill="none"
+        stroke="#f2d79e"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
       <path d={d} fill="none" stroke="#8d6c3c" strokeWidth="1.3" strokeDasharray="2.2 0.9" />
     </g>
   );
