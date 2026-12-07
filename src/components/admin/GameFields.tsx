@@ -13,13 +13,14 @@ import { WAVELENGTH_EXAMPLES } from '../games/wavelengthExamples';
 import { CLAIMS, EXAMPLE_SUSPECTS, solve, statementText, type ClaimType, type Suspect } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY, SIZE, autoNegative, clueText, questionText, setupProblem, solve as solveEinstein, type Clue, type EinsteinPuzzle, type Ref, type Relation } from '../games/einsteinLogic';
 import { MAIN_CALENDAR } from '../../lib/calendars';
-import { BOTTLES_DONE, BOW_DONE, DOORS_DONE, GAME_KINDS, TREELOT_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, DOORS_DONE, GAME_KINDS, TREELOT_DONE, HL_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, MEMORY_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE } from '../games/types';
 import { DIFF_EFFECTS, DiffPhoto, type DiffSpot } from '../games/SpotDiff';
 import { useImageUrl } from '../games/QuestImage';
 import { usePhotoSize } from '../games/photoSize';
 import { RebusLine } from '../games/Rebus';
 import type { HLItem } from '../games/HigherLower';
 import type { BottleItem } from '../games/Bottles';
+import type { BreakfastTopic } from '../games/Breakfast';
 import { DOORS, DoorDrawing, PALETTE, encodeColors } from '../games/doorArt';
 import { RetroCar, plateParts } from '../games/Plate';
 import { plain, toMorse } from '../games/morseCode';
@@ -132,6 +133,13 @@ export function validateGame(kind: GameKind, content: GameContent, answers: stri
       const n = (content.bottles?.items ?? []).filter((b) => b.image).length;
       if (n < 2) return 'Add at least two bottle photos.';
       return answers[0] === BOTTLES_DONE ? null : 'Change any setting to finish setting up the game.';
+    }
+    case 'breakfast': {
+      const ts = (content.breakfast?.topics ?? []).filter((t) => t.text?.trim());
+      if (ts.length < 3) return 'Add at least three topics.';
+      if (!ts.some((t) => t.discussed)) return 'Mark at least one topic as talked about.';
+      if (!ts.some((t) => !t.discussed)) return 'Add at least one topic that did not come up, or it’s too easy.';
+      return answers[0] === BREAKFAST_DONE ? null : 'Change any setting to finish setting up the game.';
     }
     case 'treelot':
       return answers[0] === TREELOT_DONE ? null : 'Change any setting to finish setting up the game.';
@@ -431,6 +439,13 @@ export default function GameFields({ day, kind, content, answers, onChange }: Pr
         <>
           {prompt('Text (optional)', 'e.g. Do you know your water? Mineral or still? 💧', 2)}
           <BottlesFields day={day} content={content} answers={answers} onChange={onChange} />
+        </>
+      );
+    case 'breakfast':
+      return (
+        <>
+          {prompt('Text (optional)', 'e.g. Were you listening at breakfast this morning? ☕', 2)}
+          <BreakfastFields content={content} answers={answers} onChange={onChange} />
         </>
       );
     case 'treelot': {
@@ -1961,6 +1976,54 @@ function HigherLowerFields({ day, content, answers, onChange }: { day: number; c
         <input type="checkbox" checked={Boolean(cfg.shuffle)} onChange={(e) => set({ shuffle: e.target.checked })} />
         <span>Shuffle the cards each game (otherwise they come in this order)</span>
       </label>
+    </>
+  );
+}
+
+function BreakfastFields({ content, answers, onChange }: { content: GameContent; answers: string[]; onChange: Props['onChange'] }) {
+  const cfg = content.breakfast ?? {};
+  const topics: BreakfastTopic[] = cfg.topics ?? [];
+  const set = (patch: Partial<NonNullable<GameContent['breakfast']>>) => onChange({ ...content, breakfast: { ...cfg, ...patch } }, [BREAKFAST_DONE]);
+  const setTopic = (i: number, patch: Partial<BreakfastTopic>) => set({ topics: topics.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
+  useEffect(() => {
+    if (answers[0] !== BREAKFAST_DONE) onChange(content, [BREAKFAST_DONE]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const talked = topics.filter((t) => t.discussed && t.text?.trim()).length;
+  return (
+    <>
+      <small>
+        {topics.length} topic{topics.length === 1 ? '' : 's'} · {talked} talked about. Players see them shuffled on a bingo card and tick the ones that came up.
+      </small>
+      {topics.map((t, i) => (
+        <div key={i} className="admin-topic">
+          <input className="admin-topic-emoji" value={t.emoji ?? ''} maxLength={4} placeholder="☕" aria-label="Emoji" onChange={(e) => setTopic(i, { emoji: e.target.value })} />
+          <input value={t.text} maxLength={40} placeholder="e.g. The weather" aria-label="Topic" onChange={(e) => setTopic(i, { text: e.target.value })} />
+          <div className="admin-bottle-kind" role="radiogroup" aria-label="Talked about?">
+            <button type="button" className={t.discussed ? 'is-on' : ''} onClick={() => setTopic(i, { discussed: true })}>✓ Talked about</button>
+            <button type="button" className={!t.discussed ? 'is-on is-no' : ''} onClick={() => setTopic(i, { discussed: false })}>✗ Not</button>
+          </div>
+          <button type="button" className="admin-link admin-link--danger" onClick={() => set({ topics: topics.filter((_, k) => k !== i) })}>Remove</button>
+        </div>
+      ))}
+      {topics.length < 16 && (
+        <button type="button" className="admin-link" onClick={() => set({ topics: [...topics, { text: '', discussed: true }] })}>
+          + Add a topic
+        </button>
+      )}
+      <label>
+        <span>Mistakes allowed</span>
+        <select value={cfg.mistakes ?? 0} onChange={(e) => set({ mistakes: Number(e.target.value) })}>
+          <option value={0}>None: the card must be exactly right</option>
+          <option value={1}>1 (a wrong tick or a missed topic)</option>
+          <option value={2}>2</option>
+        </select>
+      </label>
+      <label className="admin-check">
+        <input type="checkbox" checked={cfg.showCount !== false} onChange={(e) => set({ showCount: e.target.checked })} />
+        <span>Tell players how many topics came up (easier)</span>
+      </label>
+      <small>A wrong card counts as a wrong try; players see how many topics they got right, but not which.</small>
     </>
   );
 }

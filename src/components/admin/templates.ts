@@ -2,7 +2,7 @@ import type { GameContent, GameKind } from '../games/types';
 import { toMorse } from '../games/morseCode';
 import { EXAMPLE_SUSPECTS } from '../games/suspectsLogic';
 import { EXAMPLE_EINSTEIN, EXAMPLE_STORY } from '../games/einsteinLogic';
-import { BOTTLES_DONE, BOW_DONE, DOORS_DONE, HL_DONE, TREELOT_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
+import { BOTTLES_DONE, BOW_DONE, BREAKFAST_DONE, DOORS_DONE, HL_DONE, TREELOT_DONE, JIGSAW_DONE, LIGHTS_DONE, MARKET_DONE, RADIO_DONE, TENT_DONE, SPOTDIFF_DONE, STAMPS_DONE, UNWRAP_DONE, WREATH_DONE, MEMORY_DONE } from '../games/types';
 import { DOORS, encodeColors } from '../games/doorArt';
 
 /** A ready-made example quest. Loads into the editor; the gift is left for the creator to write. */
@@ -381,6 +381,31 @@ export const TEMPLATES: QuestTemplate[] = [
     content: { prompt: 'Do you know your water? Mineral or still? 💧', bottles: { items: [], mistakes: 1 } },
     answers: [BOTTLES_DONE],
     photo: true,
+  },
+  {
+    id: 'breakfast',
+    label: '☕ Breakfast topics',
+    title: 'Breakfast bingo',
+    kind: 'breakfast',
+    content: {
+      prompt: 'Were you listening at breakfast this morning? Tick what came up at the table ☕',
+      breakfast: {
+        mistakes: 0,
+        showCount: true,
+        topics: [
+          { emoji: '🌧️', text: 'The weather', discussed: true },
+          { emoji: '🍳', text: '“Eat more, you’re too thin!”', discussed: true },
+          { emoji: '🎄', text: 'Who comes for Christmas', discussed: true },
+          { emoji: '💸', text: 'Prices at the market', discussed: true },
+          { emoji: '🏡', text: 'The neighbours', discussed: false },
+          { emoji: '🗳️', text: 'Politics', discussed: false },
+          { emoji: '⚽', text: 'Last night’s match', discussed: false },
+          { emoji: '💍', text: '“So when’s the wedding?”', discussed: true },
+          { emoji: '🧥', text: '“Take a jacket, it’s cold!”', discussed: false },
+        ],
+      },
+    },
+    answers: [BREAKFAST_DONE],
   },
   {
     id: 'chain',

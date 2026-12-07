@@ -4,7 +4,7 @@ export type GameKind =
   | 'truths' | 'chain' | 'suspects' | 'einstein' | 'wavelength' | 'unwrap' | 'postcard'
   | 'paintdoor' | 'doormemory' | 'wreath' | 'plate'
   | 'frost' | 'jigsaw' | 'spotdiff' | 'rebus' | 'higherlower' | 'lights' | 'thennow'
-  | 'tent' | 'market' | 'radio' | 'bottles' | 'treelot' | 'bow';
+  | 'tent' | 'market' | 'radio' | 'bottles' | 'treelot' | 'bow' | 'breakfast';
 
 export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'riddle', label: 'Riddle / question (type the answer)' },
@@ -45,6 +45,7 @@ export const GAME_KINDS: { id: GameKind; label: string }[] = [
   { id: 'bottles', label: 'Mineral or still? (your bottle photos)' },
   { id: 'treelot', label: 'The perfect tree (before the shop closes)' },
   { id: 'bow', label: 'The jute bow (tie it step by step)' },
+  { id: 'breakfast', label: 'Breakfast topics (what came up at the table?)' },
   { id: 'chain', label: 'Multi-step chain (several games in a row)' },
 ];
 
@@ -67,6 +68,7 @@ export const RADIO_DONE = 'found the folk station';
 export const BOTTLES_DONE = 'bottles sorted';
 export const TREELOT_DONE = 'tree bought';
 export const BOW_DONE = 'bow tied';
+export const BREAKFAST_DONE = 'breakfast bingo';
 
 export interface GameContent {
   prompt?: string;
@@ -148,6 +150,8 @@ export interface GameContent {
   treelot?: { ceiling?: number; topper?: number; seconds?: number; difficulty?: number };
   /** bow: 2 or 4 loops, difficulty (1–3), the message on the gift tag */
   bow?: { loops?: number; difficulty?: number; message?: string };
+  /** breakfast: the topics (talked about or not), mistakes allowed (0–2), say how many came up */
+  breakfast?: { topics?: import('./Breakfast').BreakfastTopic[]; mistakes?: number; showCount?: boolean };
   /** chain: the games, in order */
   parts?: { kind: GameKind; content: GameContent }[];
 }
